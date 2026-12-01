@@ -7,8 +7,14 @@ QUESTION_FILENAME: str = 'question.json'
 
 MAX_IMAGE_RENAMES: int = 1000
 
-DEFAULT_CHOICES: typing.List[str] = list(string.ascii_uppercase)
-MAX_CHOICES: int = len(DEFAULT_CHOICES)
+DEFAULT_CHOICE_BASE_LABELS: typing.List[str] = list(string.ascii_uppercase)
+""" The base labels used to label choices (e.g., "A", "B", "C"). """
+
+MAX_CHOICE_LABEL_LENGTH: int = 2
+""" The longest label (counted in base labels) that will be generated for a choice. """
+
+MAX_CHOICES: int = len(DEFAULT_CHOICE_BASE_LABELS) ** MAX_CHOICE_LABEL_LENGTH
+""" The maximum number of choices that can be labeled. """
 
 class Format(enum.Enum):
     """ Different formats that are available for output document or parser rendering. """
@@ -54,3 +60,31 @@ class QuestionType(enum.Enum):
     SA = 'short_answer'
     TEXT_ONLY = 'text_only'
     TF = 'true_false'
+
+def get_choice_label(index: int, max_choices: int = len(DEFAULT_CHOICE_BASE_LABELS)) -> str:
+    """
+    Get the label for a choice (e.g., "A", "B", "C").
+    All labels generated for the same `max_choices` have the same length,
+    so up to 26 choices use single letters ("A" to "Z"),
+    and more than that use two letters ("AA", "AB", ..., "ZZ").
+    """
+
+    if ((max_choices < 1) or (max_choices > MAX_CHOICES)):
+        raise ValueError(f"The number of choices must be between 1 and {MAX_CHOICES}, found {max_choices}.")
+
+    if ((index < 0) or (index >= max_choices)):
+        raise ValueError(f"Choice index must be between 0 and {max_choices - 1}, found {index}.")
+
+    base = len(DEFAULT_CHOICE_BASE_LABELS)
+
+    # Find how many letters are needed so that every choice gets a label of the same length.
+    length = 1
+    while ((base ** length) < max_choices):
+        length += 1
+
+    letters = []
+    for _ in range(length):
+        (index, remainder) = divmod(index, base)
+        letters.append(DEFAULT_CHOICE_BASE_LABELS[remainder])
+
+    return ''.join(reversed(letters))

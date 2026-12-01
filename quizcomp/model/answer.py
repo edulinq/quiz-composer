@@ -582,7 +582,10 @@ class ChoiceAnswers(QuestionAnswers):
         """ Get the choices for this answer along with markers for each (e.g., "A", "B", "C"). """
 
         return [
-            (quizcomp.parser.document.ParsedDocument.parse_text(quizcomp.model.constants.DEFAULT_CHOICES[i]), choice)
+            (
+                quizcomp.parser.document.ParsedDocument.parse_text(quizcomp.model.constants.get_choice_label(i, len(self.choices))),
+                choice,
+            )
             for (i, choice)
             in enumerate(self.choices)
         ]
@@ -870,7 +873,8 @@ class MatchingAnswers(QuestionAnswers):
         options = []
         for (i, right_index) in enumerate(right_indexes):
             right = rights[right_index]
-            right_marker = quizcomp.parser.document.ParsedDocument.parse_text(quizcomp.model.constants.DEFAULT_CHOICES[i])
+            right_marker = quizcomp.parser.document.ParsedDocument.parse_text(
+                    quizcomp.model.constants.get_choice_label(i, len(right_indexes)))
 
             left: typing.Union[TextOption, None] = None
             left_marker = None
@@ -883,7 +887,7 @@ class MatchingAnswers(QuestionAnswers):
 
                 left = lefts[left_index]
                 left_marker = quizcomp.parser.document.ParsedDocument.parse_text(
-                        quizcomp.model.constants.DEFAULT_CHOICES[matching_right_marker_index])
+                        quizcomp.model.constants.get_choice_label(matching_right_marker_index, len(right_indexes)))
                 correct_answer = rights[left_index]
 
             options.append(MatchingAnswerRow(left, right, right_marker, left_marker, correct_answer))
