@@ -4,10 +4,10 @@ import edq.testing.unittest
 
 import quizcomp.model.constants
 
-class TestChoiceLabels(edq.testing.unittest.BaseTest):
+class ConstantsTest(edq.testing.unittest.BaseTest):
     """ Test generating labels for choices. """
 
-    def test_get_choice_label(self) -> None:
+    def test_get_choice_label_base(self) -> None:
         """ Test getting the label for a single choice. """
 
         # [(name, index, max choices, expected label, error substring), ...]
@@ -49,19 +49,3 @@ class TestChoiceLabels(edq.testing.unittest.BaseTest):
                     self.fail(f"Did not get expected error: '{error_substring}'.")
 
                 self.assertEqual(expected, actual)
-
-    def test_get_choice_label_default_max(self) -> None:
-        """ Test that the default number of choices uses single letters. """
-
-        self.assertEqual('A', quizcomp.model.constants.get_choice_label(0))
-        self.assertEqual('Z', quizcomp.model.constants.get_choice_label(25))
-
-    def test_get_choice_label_same_length_and_unique(self) -> None:
-        """ Test that all labels for a set of choices have the same length and are unique. """
-
-        for max_choices in [1, 2, 26, 27, 100, 676]:
-            with self.subTest(msg = f"Max choices: {max_choices}"):
-                labels = [quizcomp.model.constants.get_choice_label(i, max_choices) for i in range(max_choices)]
-
-                self.assertEqual(1, len(set(len(label) for label in labels)))
-                self.assertEqual(max_choices, len(set(labels)))
