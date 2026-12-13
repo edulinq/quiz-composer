@@ -6,6 +6,7 @@ import warnings
 
 import bs4
 import edq.util.dirent
+import lxml  # pylint: disable=unused-import
 
 import quizcomp.converter.template
 import quizcomp.model.constants

@@ -2,6 +2,7 @@ import argparse
 import typing
 
 import markdown_it
+import mdformat_tables  # type: ignore[import-untyped] # pylint: disable=unused-import
 import mdformat.plugins
 import mdformat.renderer
 
@@ -68,7 +69,7 @@ def get_renderer(options: markdown_it.utils.OptionsDict) -> mdformat.renderer.MD
 
     extensions = options.get('parser_extension', [])
     extensions += [
-        mdformat.plugins.PARSER_EXTENSIONS['tables'],
+        mdformat_tables,
         QuizComposerMDformatExtension(),
     ]
     options['parser_extension'] = extensions
