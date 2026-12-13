@@ -16,6 +16,7 @@ import quizcomp.external.latex
 CONFIG_FILENAME: str = 'edq-quiz-composer.json'
 
 def get_parser(description: str,
+        version: str = quizcomp.__version__,
         include_net: bool = False,
         include_katex: bool = False,
         include_latex: bool = False,
@@ -30,7 +31,7 @@ def get_parser(description: str,
 
     parser = edq.core.argparser.get_default_parser(
             description,
-            version = f"v{quizcomp.__version__}",
+            version = f"v{version}",
             include_net = include_net,
             config_options = config_options,
     )
