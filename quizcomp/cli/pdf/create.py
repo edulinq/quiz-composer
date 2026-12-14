@@ -26,7 +26,7 @@ def _get_parser() -> argparse.ArgumentParser:
         include_latex = True,
     )
 
-    quizcomp.util.pdf.modify_parser(parser)
+    quizcomp.util.pdf.modify_parser(parser, include_overrides = True)
 
     return parser
 
