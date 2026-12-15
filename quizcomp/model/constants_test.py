@@ -56,7 +56,7 @@ class ConstantsTest(quizcomp.testing.base.BaseTest):
 
                 self.assertEqual(expected, actual)
 
-    def test_choices_markdown_many(self) -> None:
+    def test_choices_many(self) -> None:
         """ Test the labels of a multiple choice question with more choices than base labels. """
 
         question = quizcomp.model.question.Question.from_pod({
@@ -73,7 +73,7 @@ class ConstantsTest(quizcomp.testing.base.BaseTest):
         self.assertIn('BD. choice_29', content)
         self.assertNotIn('\nZ. choice', content)
 
-    def test_choices_markdown_few(self) -> None:
+    def test_choices_few(self) -> None:
         """ Test that a multiple choice question with only base labels still uses single letters. """
 
         num_choices = len(quizcomp.model.constants.DEFAULT_CHOICE_BASE_LABELS)
@@ -90,7 +90,7 @@ class ConstantsTest(quizcomp.testing.base.BaseTest):
         self.assertIn('Z. choice_25', content)
         self.assertNotIn('AA. choice', content)
 
-    def test_matching_markdown_many(self) -> None:
+    def test_matching_many(self) -> None:
         """ Test the labels of a matching question with more matches than base labels. """
 
         question = quizcomp.model.question.Question.from_pod({
