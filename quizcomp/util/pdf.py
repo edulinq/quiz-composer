@@ -1,5 +1,4 @@
 import argparse
-import enum
 import logging
 import os
 import random
@@ -8,14 +7,13 @@ import typing
 
 import edq.util.dirent
 import edq.util.json
-import edq.util.serial
 import edq.util.time
 
 import quizcomp.converter.tex
 import quizcomp.external.latex
-import quizcomp.model.base
 import quizcomp.model.question
 import quizcomp.model.quiz
+import quizcomp.util.quiz
 
 _logger = logging.getLogger(__name__)
 
@@ -51,132 +49,8 @@ def make_with_path(
         raise ValueError(f"Provided path '{quiz_path}' is not a file.")
 
     quiz = quizcomp.model.quiz.Quiz.from_path(quiz_path)
-    quiz = _apply_overrides(quiz, overrides)
+    quiz = quizcomp.util.quiz.apply_overrides(quiz, overrides)
     return make(quiz, quiz_path = quiz_path, **kwargs)
-
-def _apply_overrides(
-        quiz: quizcomp.model.quiz.Quiz,
-        overrides: typing.Union[typing.Sequence[str], None],
-        ) -> quizcomp.model.quiz.Quiz:
-    """ Apply CLI overrides to top-level quiz fields. """
-
-    if (not overrides):
-        return quiz
-
-    data = quiz.to_dict()
-    override_types = _get_override_types()
-
-    for override in overrides:
-        (key, separator, raw_value) = override.partition('=')
-        if ((not separator) or (not key)):
-            raise ValueError(f"Invalid override '{override}': expected KEY=VALUE.")
-
-        path = key.split('.')
-        if ((len(path) != 2) or (path[0] != 'quiz') or (not path[1])):
-            raise ValueError(f"Invalid override '{override}': expected quiz.<field>=<value>.")
-
-        field = path[1]
-        if (field not in override_types or field in {'base_dir', 'source_path', 'parent', 'children', 'context'}):
-            raise ValueError(f"Unknown quiz field '{field}' in override '{override}'.")
-
-        try:
-            value = edq.util.json.loads(raw_value)
-        except ValueError:
-            value = raw_value
-
-        try:
-            _validate_override_value(value, override_types[field], field)
-        except (OverflowError, TypeError, ValueError) as ex:
-            raise ValueError(f"Invalid value for override '{override}': {ex}") from ex
-
-        if ((field == 'date') and (value is not None)):
-            value = edq.util.time.Timestamp.guess(value)
-
-        data[field] = value
-
-    context = edq.util.serial.SerializationContext(base_dir = quiz.base_dir, source_path = quiz.source_path)
-
-    try:
-        return quizcomp.model.quiz.Quiz.from_dict(data, context)
-    except (TypeError, ValueError) as ex:
-        raise ValueError(f"Failed to apply quiz overrides: {ex}") from ex
-
-def _get_override_types() -> typing.Dict[str, typing.Any]:
-    """ Get the constructor types for quiz and core fields. """
-
-    base_types = typing.get_type_hints(
-        quizcomp.model.base.CoreType.__init__,
-        globalns = vars(quizcomp.model.base),
-        localns = {'PODType': edq.util.serial.PODType, 'CoreType': quizcomp.model.base.CoreType},
-    )
-    quiz_types = typing.get_type_hints(quizcomp.model.quiz.Quiz.__init__)
-
-    types = {key: value for (key, value) in base_types.items() if key not in {'kwargs', 'return'}}
-    types.update({key: value for (key, value) in quiz_types.items() if key not in {'kwargs', 'return'}})
-    return types
-
-def _validate_override_value(value: typing.Any, expected_type: typing.Any, field: str) -> None:
-    """ Check that an override value is compatible with its quiz field. """
-
-    if (isinstance(expected_type, typing.ForwardRef) and expected_type.__forward_arg__ == 'PODType'):
-        if (value is None or isinstance(value, (bool, float, int, str))):
-            return
-        if (isinstance(value, list)):
-            for item in value:
-                _validate_override_value(item, edq.util.serial.PODType, field)
-            return
-        if (isinstance(value, dict) and all(isinstance(key, str) for key in value)):
-            for item in value.values():
-                _validate_override_value(item, edq.util.serial.PODType, field)
-            return
-        raise ValueError(f"Field '{field}' contains an invalid value.")
-
-    candidates = typing.get_args(expected_type) if typing.get_origin(expected_type) is typing.Union else (expected_type,)
-    if (value is None):
-        if (type(None) in candidates):
-            return
-        raise ValueError(f"Field '{field}' cannot be null.")
-
-    enum_types = [candidate for candidate in candidates if isinstance(candidate, type) and issubclass(candidate, enum.Enum)]
-    if ((isinstance(value, str)) and (len(enum_types) > 0)):
-        if (any(value in candidate._value2member_map_ for candidate in enum_types)):
-            return
-        raise ValueError(f"'{value}' is not a valid value for field '{field}'.")
-
-    for candidate in candidates:
-        if (candidate in (type(None),)):
-            continue
-
-        if (candidate is edq.util.time.Timestamp):
-            if ((not isinstance(value, bool)) and isinstance(value, (int, float, str))):
-                edq.util.time.Timestamp.guess(value)
-                return
-        elif (isinstance(candidate, type) and issubclass(candidate, enum.Enum)):
-            if (isinstance(value, str) and value in candidate._value2member_map_):
-                return
-        elif (candidate is bool and isinstance(value, bool)):
-            return
-        elif (candidate is int and isinstance(value, int) and not isinstance(value, bool)):
-            return
-        elif (candidate is float and isinstance(value, (int, float)) and not isinstance(value, bool)):
-            return
-        elif (candidate is str and isinstance(value, str)):
-            return
-        elif (typing.get_origin(candidate) is list and isinstance(value, list)):
-            item_type = typing.get_args(candidate)[0]
-            for item in value:
-                _validate_override_value(item, item_type, field)
-            return
-        elif (typing.get_origin(candidate) is dict and isinstance(value, dict)):
-            (key_type, item_type) = typing.get_args(candidate)
-            for (key, item) in value.items():
-                _validate_override_value(key, key_type, field)
-                _validate_override_value(item, item_type, field)
-            return
-        elif (candidate is typing.Any):
-            return
-
-    raise ValueError(f"Value {value!r} is not valid for field '{field}'.")
 
 def make_from_question_with_args(
         args: argparse.Namespace,
@@ -341,18 +215,12 @@ def make_pdf(
 
 def modify_parser(
     parser: argparse.ArgumentParser,
-    include_overrides: bool = False,
     ) -> argparse.ArgumentParser:
     """ Add PDF-based arguments to the CLI argument parser. """
 
     parser.add_argument('path', metavar = 'PATH',
         type = str,
         help = 'The path to a JSON file.')
-
-    if (include_overrides):
-        parser.add_argument('--override', dest = 'overrides',
-            action = 'append', type = str, default = [],
-            help = 'Override a quiz field using KEY=VALUE (repeatable; values may be JSON or unquoted strings).')
 
     parser.add_argument('--out-dir', dest = 'out_dir',
         action = 'store', type = str, default = '.',

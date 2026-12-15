@@ -1,0 +1,46 @@
+{
+    "cli": "quizcomp.cli.parse.quiz",
+    "arguments": [
+        "--format", "json",
+        "--seed", "4",
+        "--override", "quiz.name=Override Quiz",
+        "--override", "quiz.date=2026-07-17T00:00:00+00:00",
+        "__DATA_DIR__(../../../testdata/quizzes/good/simple/quiz.json)"
+    ]
+}
+---
+{
+    "date": 1784246400000,
+    "groups": [
+        {
+            "name": "A",
+            "pick_count": 1,
+            "questions": [
+                {
+                    "answers": [
+                        {
+                            "correct": false,
+                            "text": "C"
+                        },
+                        {
+                            "correct": true,
+                            "text": "A"
+                        },
+                        {
+                            "correct": false,
+                            "text": "D"
+                        },
+                        {
+                            "correct": false,
+                            "text": "B"
+                        }
+                    ],
+                    "prompt": "Multiple Choice: Basic",
+                    "question_type": "multiple_choice"
+                }
+            ]
+        }
+    ],
+    "name": "Override Quiz",
+    "quiz_name": "Override Quiz"
+}

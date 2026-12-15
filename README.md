@@ -142,6 +142,12 @@ Parsing a quiz is particularly useful in CI to ensure that all course quizzes ar
 The `--key` flag can be used to generate an answer key instead of a normal quiz.
 Not all formats support answer keys.
 
+Quiz fields can be overridden without changing the source file by repeating the `--override` option:
+```
+python3 -m quizcomp.cli.parse.quiz <path to quiz JSON file> --override quiz.date=2026-07-17
+```
+Values are parsed as JSON when possible, so booleans, numbers, lists, and objects can be passed without quotes. Other values are passed as strings and converted by the quiz model where appropriate (for example, dates and enums).
+
 #### Outputting a JSON Quiz
 
 To output a JSON quiz to a file called `quiz.json`, you can use the following command:

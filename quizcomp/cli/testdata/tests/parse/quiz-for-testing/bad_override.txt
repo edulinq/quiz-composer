@@ -1,0 +1,11 @@
+{
+    "cli": "quizcomp.cli.parse.quiz-for-testing",
+    "arguments": [
+        "--override", "quiz.practice=maybe",
+        "__DATA_DIR__(../../../testdata/quizzes/good/all-basic-questions/quiz.json)",
+        "json"
+    ],
+    "error": true
+}
+---
+builtins.ValueError: Invalid value for override 'quiz.practice=maybe': Value 'maybe' is not valid for field 'practice'.; builtins.ValueError: Value 'maybe' is not valid for field 'practice'.
