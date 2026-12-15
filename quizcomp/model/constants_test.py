@@ -7,11 +7,13 @@ import quizcomp.model.question
 import quizcomp.model.quiz
 import quizcomp.testing.base
 
-# Enough choices to need two-character labels.
-MANY_CHOICES: int = len(quizcomp.model.constants.DEFAULT_CHOICE_BASE_LABELS) + 4
-
 class ConstantsTest(quizcomp.testing.base.BaseTest):
     """ Test generating labels for choices. """
+
+    def test_default_choice_base_labels_length(self) -> None:
+        """ Test the number of base labels, which the other tests use as a literal. """
+
+        self.assertEqual(26, len(quizcomp.model.constants.DEFAULT_CHOICE_BASE_LABELS))
 
     def test_get_choice_label_base(self) -> None:
         """ Test getting the label for a single choice. """
@@ -56,13 +58,13 @@ class ConstantsTest(quizcomp.testing.base.BaseTest):
 
                 self.assertEqual(expected, actual)
 
-    def test_choices_many(self) -> None:
+    def test_choice_label_render_double(self) -> None:
         """ Test the labels of a multiple choice question with more choices than base labels. """
 
         question = quizcomp.model.question.Question.from_pod({
             'prompt': 'Many Choices',
             'question_type': 'multiple_choice',
-            'answers': [{'correct': (i == 0), 'text': f"choice_{i}"} for i in range(MANY_CHOICES)],
+            'answers': [{'correct': (i == 0), 'text': f"choice_{i}"} for i in range(30)],
         })
 
         content = _to_markdown(question)
@@ -73,15 +75,13 @@ class ConstantsTest(quizcomp.testing.base.BaseTest):
         self.assertIn('BD. choice_29', content)
         self.assertNotIn('\nZ. choice', content)
 
-    def test_choices_few(self) -> None:
+    def test_choice_label_render_single(self) -> None:
         """ Test that a multiple choice question with only base labels still uses single letters. """
-
-        num_choices = len(quizcomp.model.constants.DEFAULT_CHOICE_BASE_LABELS)
 
         question = quizcomp.model.question.Question.from_pod({
             'prompt': 'Few Choices',
             'question_type': 'multiple_choice',
-            'answers': [{'correct': (i == 0), 'text': f"choice_{i}"} for i in range(num_choices)],
+            'answers': [{'correct': (i == 0), 'text': f"choice_{i}"} for i in range(26)],
         })
 
         content = _to_markdown(question)
@@ -90,14 +90,14 @@ class ConstantsTest(quizcomp.testing.base.BaseTest):
         self.assertIn('Z. choice_25', content)
         self.assertNotIn('AA. choice', content)
 
-    def test_matching_many(self) -> None:
+    def test_matching_label_render_double(self) -> None:
         """ Test the labels of a matching question with more matches than base labels. """
 
         question = quizcomp.model.question.Question.from_pod({
             'prompt': 'Many Matches',
             'question_type': 'matching',
             'answers': {
-                'matches': [[f"left_{i}", f"right_{i}"] for i in range(MANY_CHOICES)],
+                'matches': [[f"left_{i}", f"right_{i}"] for i in range(30)],
             },
         })
 
@@ -110,14 +110,14 @@ class ConstantsTest(quizcomp.testing.base.BaseTest):
         self.assertIn('left_0: *AA. right_0*', content)
         self.assertIn('left_29: *BD. right_29*', content)
 
-    def test_group_question_names_many(self) -> None:
+    def test_group_name_label_render_double(self) -> None:
         """ Test the default question names in a group with more questions than base labels. """
 
         questions = [quizcomp.model.question.Question.from_pod({
             'prompt': f"Question {i}",
             'question_type': 'multiple_choice',
             'answers': [{'correct': True, 'text': 'a'}, {'correct': False, 'text': 'b'}],
-        }) for i in range(MANY_CHOICES)]
+        }) for i in range(30)]
 
         group = quizcomp.model.group.Group(children = typing.cast(typing.Any, questions), **quizcomp.model.quiz.DUMMY_GROUP_DATA.copy())
         group_name = group.get_name()
