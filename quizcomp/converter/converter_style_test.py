@@ -1,0 +1,40 @@
+import typing
+
+import quizcomp.converter.convert
+import quizcomp.model.constants
+import quizcomp.model.quiz
+import quizcomp.testing.base
+
+SIMPLE_QUIZ_PATH: str = 'quizcomp/testdata/quizzes/good/simple/quiz.json'
+
+class TestConverterStyle(quizcomp.testing.base.BaseTest):
+    """ Test that style on core types is passed along to the renderers. """
+
+    def test_core_style_passed_to_renderer(self) -> None:
+        """ Style set on a quiz should show up in the rendered output of its documents. """
+
+        # [(format, expected substring), ...]
+        test_cases: typing.List[typing.Tuple[quizcomp.model.constants.Format, str]] = [
+            (quizcomp.model.constants.Format.HTML, 'font-size: 14.00pt'),
+            (quizcomp.model.constants.Format.TEX, 'fontsize{14.00pt}'),
+            (quizcomp.model.constants.Format.MD, '"font-size": 14'),
+        ]
+
+        for (format, expected) in test_cases:
+            with self.subTest(msg = format.value):
+                quiz = typing.cast(quizcomp.model.quiz.Quiz, self.load_quiz(SIMPLE_QUIZ_PATH).copy())
+                quiz.style = {'font-size': 14}
+
+                variant = quiz.create_variant()
+                output = quizcomp.converter.convert.convert_variant(variant, format = format)
+
+                self.assertIn(expected, output)
+
+    def test_core_style_not_in_output_when_unset(self) -> None:
+        """ Without any style, no style block should be added to Markdown output. """
+
+        quiz = typing.cast(quizcomp.model.quiz.Quiz, self.load_quiz(SIMPLE_QUIZ_PATH).copy())
+        variant = quiz.create_variant()
+        output = quizcomp.converter.convert.convert_variant(variant, format = quizcomp.model.constants.Format.MD)
+
+        self.assertNotIn('<style>', output)

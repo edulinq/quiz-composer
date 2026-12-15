@@ -39,7 +39,7 @@
         "name": "Explicit Block with Style",
         "text": ":::block\n<style>\n\"font-size\": 12\n</style>\ntext\n:::",
         "formats": {
-            "md": "text",
+            "md": "::::::::::block\n<style>\n{\n    \"font-size\": 12\n}\n</style>\n\ntext\n::::::::::",
             "html": "<div class='qg-block' style='font-size: 12.00pt'><p>text</p></div>",
             "tex": "\\begingroup\\fontsize{12.00pt}{14.40pt}\\selectfont\n\ntext\n\n\\endgroup",
             "text": "text",
@@ -74,7 +74,7 @@
         "name": "Root Style Alongside Text",
         "text": "before\n<style>\n\"font-size\": 12\n</style>\nafter",
         "formats": {
-            "md": "before\n\nafter",
+            "md": "<style>\n{\n    \"font-size\": 12\n}\n</style>\n\nbefore\n\nafter",
             "html": "<div class='qg-root-block qg-block' style='font-size: 12.00pt'><p>before</p><p>after</p></div>",
             "tex": "\\begingroup\\fontsize{12.00pt}{14.40pt}\\selectfont\n\nbefore\n\nafter\n\n\\endgroup",
             "text": "before after",
@@ -124,7 +124,7 @@
         "name": "Nest Override Style",
         "text": "Root\n<style> \"font-size\": 12 </style>\n:::block\nChild\n<style> \"font-size\": 10 </style>\n:::",
         "formats": {
-            "md": "Root\n\nChild",
+            "md": "<style>\n{\n    \"font-size\": 12\n}\n</style>\n\nRoot\n\n::::::::::block\n<style>\n{\n    \"font-size\": 10\n}\n</style>\n\nChild\n::::::::::",
             "html": "<div class='qg-root-block qg-block' style='font-size: 12.00pt'><p>Root</p><div class='qg-block' style='font-size: 10.00pt'><p>Child</p></div></div>",
             "tex": "\\begingroup\\fontsize{12.00pt}{14.40pt}\\selectfont\n\nRoot\n\n\\begingroup\\fontsize{10.00pt}{12.00pt}\\selectfont\n\nChild\n\n\\endgroup\n\n\\endgroup",
             "text": "Root Child",
@@ -185,7 +185,7 @@
         "comment": "Clearing style is not actually useful for font size, since it is set and applies to the parent block.",
         "text": "Root\n<style> \"font-size\": 12 </style>\n:::block\nChild\n<style> \"font-size\": null </style>\n:::",
         "formats": {
-            "md": "Root\n\nChild",
+            "md": "<style>\n{\n    \"font-size\": 12\n}\n</style>\n\nRoot\n\n::::::::::block\n<style>\n{\n    \"font-size\": null\n}\n</style>\n\nChild\n::::::::::",
             "html": "<div class='qg-root-block qg-block' style='font-size: 12.00pt'><p>Root</p><div class='qg-block'><p>Child</p></div></div>",
             "tex": "\\begingroup\\fontsize{12.00pt}{14.40pt}\\selectfont\n\nRoot\n\nChild\n\n\\endgroup",
             "text": "Root Child",
@@ -250,7 +250,7 @@
             }
         },
         "formats": {
-            "md": "text",
+            "md": "<style>\n{\n    \"font-size\": 12\n}\n</style>\n\ntext",
             "html": "<div class='qg-root-block qg-block' style='font-size: 12.00pt'><p>text</p></div>",
             "tex": "\\begingroup\\fontsize{12.00pt}{14.40pt}\\selectfont\n\ntext\n\n\\endgroup",
             "text": "text",
@@ -280,7 +280,7 @@
             }
         },
         "formats": {
-            "md": "text",
+            "md": "<style>\n{\n    \"font-size\": 10\n}\n</style>\n\ntext",
             "html": "<div class='qg-root-block qg-block' style='font-size: 10.00pt'><p>text</p></div>",
             "tex": "\\begingroup\\fontsize{10.00pt}{12.00pt}\\selectfont\n\ntext\n\n\\endgroup",
             "text": "text",
