@@ -218,7 +218,8 @@ class CoreType(edq.util.serial.DictConverter):
         if (child_index is None):
             return default
 
-        return f"{self.parent.get_name()} - {type(self).__name__} {quizcomp.model.constants.DEFAULT_CHOICES[child_index]}"
+        child_label = quizcomp.model.constants.get_choice_label(child_index, len(self.parent.children))
+        return f"{self.parent.get_name()} - {type(self).__name__} {child_label}"
 
     def get_parent_index(self) -> typing.Union[int, None]:
         """ Get the index of this child within the parent's children (or None if there is no parent). """
