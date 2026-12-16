@@ -348,6 +348,45 @@ class CoreType(edq.util.serial.DictConverter):
 
         return value
 
+    def get_effective_style(self) -> typing.Dict[str, edq.util.serial.PODType]:
+        """
+        Compute the full style that applies to this object,
+        including the style from parents and the `_first` and `_last` modifiers.
+        Style set closer to this object will override style set further up.
+        """
+
+        # Collect this object and its parents from the top down.
+        lineage: typing.List['CoreType'] = [self]
+        current: 'CoreType' = self
+        while (current.parent is not None):
+            current = current.parent
+            lineage.append(current)
+
+        lineage.reverse()
+
+        style: typing.Dict[str, edq.util.serial.PODType] = {}
+
+        # Walk down from the top, applying each parent's style and modifiers for its child,
+        # then this object's own style.
+        for i in range(len(lineage) - 1):
+            parent = lineage[i]
+            child = lineage[i + 1]
+
+            style.update(parent.style)
+
+            if (child in parent.children):
+                child_index = parent.children.index(child)
+
+                if (child_index == 0):
+                    style.update(parent.style_first)
+
+                if (child_index == (parent.child_count() - 1)):
+                    style.update(parent.style_last)
+
+        style.update(self.style)
+
+        return style
+
     def get_config(self,
             option: quizcomp.model.config.Option,
             default_override: typing.Union[edq.util.serial.PODType, None] = None,
