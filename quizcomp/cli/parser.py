@@ -66,6 +66,13 @@ def add_out_arg(
                 + ' Finally if the path does not exist, the result will be written to the full path (creating any parent directories along the way).'
                 + ' (default: %(default)s).'))
 
+def add_override_arg(parser: argparse.ArgumentParser) -> None:
+    """ Add the standard repeatable quiz field override argument. """
+
+    parser.add_argument('--override', dest = 'overrides',
+        action = 'append', type = str, default = [],
+        help = 'Override a quiz field using KEY=VALUE (repeatable; values may be JSON or unquoted strings).')
+
 def resolve_out_arg(raw_path: str, default_filename: str) -> str:
     """
     Resolve the out argument with the semantics of add_out_arg(),

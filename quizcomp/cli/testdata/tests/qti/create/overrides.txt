@@ -1,0 +1,10 @@
+{
+    "cli": "quizcomp.cli.qti.create",
+    "arguments": [
+        "__DATA_DIR__(../../../testdata/quizzes/good/simple/quiz.json)",
+        "--override", "quiz.name=Override Quiz",
+        "--out", "__TEMP_DIR__()"
+    ]
+}
+---
+<LOG_PREFIX> -- Created QTI quiz at '__TEMP_DIR__()__OS_PATH_SEP__Override Quiz.qti.zip'.
