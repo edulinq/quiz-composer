@@ -1,3 +1,4 @@
+import os
 import typing
 
 import quizcomp.converter.convert
@@ -5,7 +6,7 @@ import quizcomp.model.constants
 import quizcomp.model.quiz
 import quizcomp.testing.base
 
-SIMPLE_QUIZ_PATH: str = 'quizcomp/testdata/quizzes/good/simple/quiz.json'
+SIMPLE_QUIZ_PATH: str = os.path.join(quizcomp.testing.base.GOOD_QUIZZES_DIR, 'simple', 'quiz.json')
 
 class TestConverterStyle(quizcomp.testing.base.BaseTest):
     """ Test that style on core types is passed along to the renderers. """

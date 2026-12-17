@@ -206,10 +206,11 @@ class TestCoreType(edq.testing.unittest.BaseTest):
 
                 self.assertEqual(expected, actual)
 
-    def test_get_effective_style(self) -> None:
+    def test_get_effective_style_base(self) -> None:
         """ Test computing the effective style. """
 
         # [(case name, grandparent init kwargs, parent init kwargs, child init kwargs, child index, expected), ...]
+        # Three children are always created, and the child at the chosen index will get the child init kwargs.
         test_cases: typing.List[typing.Tuple[
                 str,
                 typing.Dict[str, typing.Any],
@@ -251,6 +252,22 @@ class TestCoreType(edq.testing.unittest.BaseTest):
                 {'font-size': 14, 'content-align': 'center'},
             ),
             (
+                'Grandparent Overridden By Parent',
+                {'style': {'font-size': 14, 'content-align': 'center'}},
+                {'style': {'font-size': 12}},
+                {},
+                0,
+                {'font-size': 12, 'content-align': 'center'},
+            ),
+            (
+                'Grandparent Overridden By Parent And Self',
+                {'style': {'font-size': 14, 'content-align': 'center', 'text-align': 'left'}},
+                {'style': {'font-size': 12, 'text-align': 'right'}},
+                {'style': {'font-size': 10}},
+                0,
+                {'font-size': 10, 'content-align': 'center', 'text-align': 'right'},
+            ),
+            (
                 'Parent First Modifier',
                 {},
                 {'style': {'font-size': 12}, 'style_first': {'font-size': 16}},
@@ -286,18 +303,11 @@ class TestCoreType(edq.testing.unittest.BaseTest):
 
         for (name, gparent_kwargs, parent_kwargs, child_kwargs, child_index, expected) in test_cases:
             with self.subTest(msg = name):
-                gparent = quizcomp.model.base.CoreType(**gparent_kwargs)
-                parent = quizcomp.model.base.CoreType(**parent_kwargs)
-
                 children = [quizcomp.model.base.CoreType(name = f'child-{i}') for i in range(3)]
                 children[child_index] = quizcomp.model.base.CoreType(**child_kwargs)
                 child = children[child_index]
 
-                parent.children = children
-                for sibling in children:
-                    sibling.parent = parent
+                parent = quizcomp.model.base.CoreType(children = children, **parent_kwargs)
+                quizcomp.model.base.CoreType(children = [parent], **gparent_kwargs)
 
-                gparent.children.append(parent)
-                parent.parent = gparent
-
-                self.assertEqual(expected, child.get_effective_style())
+                self.assertJSONDictEqual(expected, child.get_effective_style())

@@ -130,8 +130,8 @@ class TemplateConverter(quizcomp.converter.converter.Converter):
     def _convert_quiz(self, quiz: quizcomp.model.quiz.Quiz) -> str:
         """ Convert a quiz (or variant). """
 
-        self.prepare(quiz)
         self._attach_core_style(quiz)
+        self.prepare(quiz)
 
         quiz_id = '0'
         children_content, _ = self._convert_children(quiz, quiz, quiz_id, self._convert_group, self._convert_group_separator, 1)

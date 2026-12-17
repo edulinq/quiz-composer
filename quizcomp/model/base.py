@@ -374,14 +374,16 @@ class CoreType(edq.util.serial.DictConverter):
 
             style.update(parent.style)
 
-            if (child in parent.children):
-                child_index = parent.children.index(child)
+            if (child not in parent.children):
+                continue
 
-                if (child_index == 0):
-                    style.update(parent.style_first)
+            child_index = parent.children.index(child)
 
-                if (child_index == (parent.child_count() - 1)):
-                    style.update(parent.style_last)
+            if (child_index == 0):
+                style.update(parent.style_first)
+
+            if (child_index == (parent.child_count() - 1)):
+                style.update(parent.style_last)
 
         style.update(self.style)
 
