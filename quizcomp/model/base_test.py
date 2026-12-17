@@ -205,3 +205,109 @@ class TestCoreType(edq.testing.unittest.BaseTest):
                     self.fail(f"Did not get expected error: '{error_substring}'.")
 
                 self.assertEqual(expected, actual)
+
+    def test_get_effective_style_base(self) -> None:
+        """ Test computing the effective style. """
+
+        # [(case name, grandparent init kwargs, parent init kwargs, child init kwargs, child index, expected), ...]
+        # Three children are always created, and the child at the chosen index will get the child init kwargs.
+        test_cases: typing.List[typing.Tuple[
+                str,
+                typing.Dict[str, typing.Any],
+                typing.Dict[str, typing.Any],
+                typing.Dict[str, typing.Any],
+                int,
+                typing.Dict[str, typing.Any],
+        ]] = [
+            (
+                'Empty',
+                {},
+                {},
+                {},
+                0,
+                {},
+            ),
+            (
+                'Self',
+                {},
+                {},
+                {'style': {'font-size': 10}},
+                0,
+                {'font-size': 10},
+            ),
+            (
+                'Inherit From Parent',
+                {},
+                {'style': {'font-size': 12, 'text-align': 'left'}},
+                {'style': {'font-size': 10}},
+                0,
+                {'font-size': 10, 'text-align': 'left'},
+            ),
+            (
+                'Inherit From Grandparent',
+                {'style': {'font-size': 14, 'content-align': 'center'}},
+                {},
+                {},
+                0,
+                {'font-size': 14, 'content-align': 'center'},
+            ),
+            (
+                'Grandparent Overridden By Parent',
+                {'style': {'font-size': 14, 'content-align': 'center'}},
+                {'style': {'font-size': 12}},
+                {},
+                0,
+                {'font-size': 12, 'content-align': 'center'},
+            ),
+            (
+                'Grandparent Overridden By Parent And Self',
+                {'style': {'font-size': 14, 'content-align': 'center', 'text-align': 'left'}},
+                {'style': {'font-size': 12, 'text-align': 'right'}},
+                {'style': {'font-size': 10}},
+                0,
+                {'font-size': 10, 'content-align': 'center', 'text-align': 'right'},
+            ),
+            (
+                'Parent First Modifier',
+                {},
+                {'style': {'font-size': 12}, 'style_first': {'font-size': 16}},
+                {},
+                0,
+                {'font-size': 16},
+            ),
+            (
+                'Parent First Modifier - Not First',
+                {},
+                {'style': {'font-size': 12}, 'style_first': {'font-size': 16}},
+                {},
+                1,
+                {'font-size': 12},
+            ),
+            (
+                'Parent Last Modifier',
+                {},
+                {'style': {'font-size': 12}, 'style_last': {'font-size': 18}},
+                {},
+                2,
+                {'font-size': 18},
+            ),
+            (
+                'Parent Last Modifier - Not Last',
+                {},
+                {'style': {'font-size': 12}, 'style_last': {'font-size': 18}},
+                {},
+                1,
+                {'font-size': 12},
+            ),
+        ]
+
+        for (name, gparent_kwargs, parent_kwargs, child_kwargs, child_index, expected) in test_cases:
+            with self.subTest(msg = name):
+                children = [quizcomp.model.base.CoreType(name = f'child-{i}') for i in range(3)]
+                children[child_index] = quizcomp.model.base.CoreType(**child_kwargs)
+                child = children[child_index]
+
+                parent = quizcomp.model.base.CoreType(children = children, **parent_kwargs)
+                quizcomp.model.base.CoreType(children = [parent], **gparent_kwargs)
+
+                self.assertJSONDictEqual(expected, child.get_effective_style())

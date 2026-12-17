@@ -130,6 +130,7 @@ class TemplateConverter(quizcomp.converter.converter.Converter):
     def _convert_quiz(self, quiz: quizcomp.model.quiz.Quiz) -> str:
         """ Convert a quiz (or variant). """
 
+        self._attach_core_style(quiz)
         self.prepare(quiz)
 
         quiz_id = '0'
@@ -147,6 +148,19 @@ class TemplateConverter(quizcomp.converter.converter.Converter):
         output = template.render(**context)
 
         return self.finalize(quiz, output)
+
+    def _attach_core_style(self, core_type: quizcomp.model.base.CoreType) -> None:
+        """
+        Attach the effective style of each core type to the documents it contains,
+        so that the style is passed along when the documents are rendered.
+        """
+
+        style = core_type.get_effective_style()
+        for document in core_type.collect_documents():
+            document.core_style = dict(style)
+
+        for child in core_type.children:
+            self._attach_core_style(child)
 
     def _convert_children(self,
             quiz: quizcomp.model.quiz.Quiz,
@@ -244,6 +258,7 @@ class TemplateConverter(quizcomp.converter.converter.Converter):
             quizcomp.model.errors.check_type(raw_custom_header, str, "'custom_header'", context = quiz)
             text = typing.cast(str, raw_custom_header)
             custom_header = quizcomp.parser.document.ParsedDocument.parse_text(text)
+            custom_header.core_style = question.get_effective_style()
 
         context = {
             'this': question,
