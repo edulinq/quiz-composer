@@ -8,4 +8,4 @@
     "error": true
 }
 ---
-builtins.ValueError: Invalid value for override 'quiz.practice=maybe': Value 'maybe' is not valid for field 'practice'.; builtins.ValueError: Value 'maybe' is not valid for field 'practice'.
+builtins.ValueError: Override 'quiz.practice=maybe' has a value of the wrong type for field 'practice', found 'str'.

@@ -1,119 +1,79 @@
-import enum
 import typing
 
 import edq.util.json
 import edq.util.serial
-import edq.util.time
 
-import quizcomp.model.base
 import quizcomp.model.quiz
+
+OVERRIDE_PREFIX: str = 'quiz'
+""" The required prefix for override keys (e.g., `quiz.date`). """
+
+OVERRIDE_FIELDS: typing.Dict[str, typing.Tuple[type, ...]] = {
+    'allowed_attempts': (int,),
+    'assignment_group': (str,),
+    'attributes': (dict,),
+    'course_name': (str,),
+    'date': (float, int, str),
+    'hide_results': (str,),
+    'hints': (dict,),
+    'lms_id': (str,),
+    'name': (str,),
+    'points': (float, int),
+    'practice': (bool,),
+    'publish': (bool,),
+    'scoring_policy': (str,),
+    'show_correct_answers': (bool,),
+    'style': (dict,),
+    'term_name': (str,),
+    'time_limit_mins': (int,),
+    'version': (str,),
+}
+""" The top-level quiz fields that may be overridden, and the types their raw values may have. """
 
 def apply_overrides(
         quiz: quizcomp.model.quiz.Quiz,
         overrides: typing.Union[typing.Sequence[str], None],
         ) -> quizcomp.model.quiz.Quiz:
-    """ Apply CLI overrides to top-level quiz fields. """
+    """
+    Apply overrides to the top-level fields of a quiz and return the resulting (new) quiz.
+    Each override has the form `quiz.<field>=<value>`,
+    where the value is parsed as JSON if possible and is otherwise treated as a string.
+    """
 
-    if (not overrides):
+    if ((overrides is None) or (len(overrides) == 0)):
         return quiz
 
-    field_types = _get_field_types()
+    data = quiz.to_dict()
 
     for override in overrides:
-        (key, separator, raw_value) = override.partition('=')
-        if ((not separator) or (not key)):
-            raise ValueError(f"Invalid override '{override}': expected KEY=VALUE.")
-
-        path = key.split('.')
-        if ((len(path) != 2) or (path[0] != 'quiz') or (not path[1])):
-            raise ValueError(f"Invalid override '{override}': expected quiz.<field>=<value>.")
-
-        field = path[1]
-        if (field not in field_types or field in {'base_dir', 'source_path', 'parent', 'children', 'context'}):
-            raise ValueError(f"Unknown quiz field '{field}' in override '{override}'.")
-
-        try:
-            value = edq.util.json.loads(raw_value)
-        except ValueError:
-            value = raw_value
-
-        try:
-            _validate_override_value(value, field_types[field], field)
-        except (TypeError, ValueError) as ex:
-            raise ValueError(f"Invalid value for override '{override}': {ex}") from ex
-
-        data = quiz.to_dict()
+        (field, value) = _parse_override(override)
         data[field] = value
-        context = edq.util.serial.SerializationContext(base_dir = quiz.base_dir, source_path = quiz.source_path)
 
-        try:
-            quiz = quizcomp.model.quiz.Quiz.from_dict(data, context)
-        except (OverflowError, TypeError, ValueError, AttributeError) as ex:
-            raise ValueError(f"Invalid value for override '{override}': {ex}") from ex
+    context = edq.util.serial.SerializationContext(base_dir = quiz.base_dir, source_path = quiz.source_path)
+    return quizcomp.model.quiz.Quiz.from_dict(data, context)
 
-    return quiz
+def _parse_override(override: str) -> typing.Tuple[str, typing.Any]:
+    """ Parse an override into a (field, value) tuple. """
 
-def _get_field_types() -> typing.Dict[str, typing.Any]:
-    """ Get the supported quiz fields and their constructor types. """
+    (key, separator, raw_value) = override.partition('=')
+    if (len(separator) == 0):
+        raise ValueError(f"Override '{override}' is not in the form '{OVERRIDE_PREFIX}.<field>=<value>'.")
 
-    base_types = typing.get_type_hints(
-        quizcomp.model.base.CoreType.__init__,
-        globalns = vars(quizcomp.model.base),
-        localns = {'PODType': edq.util.serial.PODType, 'CoreType': quizcomp.model.base.CoreType},
-    )
-    quiz_types = typing.get_type_hints(quizcomp.model.quiz.Quiz.__init__)
+    (prefix, _, field) = key.partition('.')
+    if (prefix != OVERRIDE_PREFIX):
+        raise ValueError(f"Override '{override}' does not start with '{OVERRIDE_PREFIX}.'.")
 
-    field_types = {key: value for (key, value) in base_types.items() if key not in {'kwargs', 'return'}}
-    field_types.update({key: value for (key, value) in quiz_types.items() if key not in {'kwargs', 'return'}})
-    return field_types
+    if (field not in OVERRIDE_FIELDS):
+        raise ValueError(f"Override '{override}' has an unknown quiz field: '{field}'.")
 
-def _validate_override_value(value: typing.Any, field_type: typing.Any, field: str) -> None:
-    """ Validate an override's input type; Quiz.from_dict() handles conversion. """
+    try:
+        value = edq.util.json.loads(raw_value)
+    except ValueError:
+        value = raw_value
 
-    if (typing.get_origin(field_type) is typing.Union):
-        if (any(_matches_override_type(value, candidate) for candidate in typing.get_args(field_type))):
-            return
-    elif (_matches_override_type(value, field_type)):
-        return
+    # Bools are ints in Python, so they need to be explicitly checked.
+    allowed_types = OVERRIDE_FIELDS[field]
+    if ((not isinstance(value, allowed_types)) or (isinstance(value, bool) and (bool not in allowed_types))):
+        raise ValueError(f"Override '{override}' has a value of the wrong type for field '{field}', found '{type(value).__name__}'.")
 
-    raise ValueError(f"Value {value!r} is not valid for field '{field}'.")
-
-def _matches_override_type(value: typing.Any, field_type: typing.Any) -> bool:
-    """ Check whether a raw JSON value is an accepted input for a model field. """
-
-    if (field_type is typing.Any):
-        return True
-
-    if (isinstance(field_type, typing.ForwardRef) and field_type.__forward_arg__ == 'PODType'):
-        return (value is None) or isinstance(value, (bool, float, int, str, list, dict))
-
-    if (field_type is edq.util.time.Timestamp):
-        return (not isinstance(value, bool)) and isinstance(value, (int, float, str))
-
-    if (isinstance(field_type, type) and issubclass(field_type, enum.Enum)):
-        return isinstance(value, str)
-
-    origin = typing.get_origin(field_type)
-    if (origin is list):
-        return isinstance(value, list)
-    if (origin is dict):
-        return isinstance(value, dict)
-    if (origin is typing.Sequence):
-        return isinstance(value, (list, tuple))
-
-    if (field_type is bool):
-        return isinstance(value, bool)
-    if (field_type is int):
-        return isinstance(value, int) and not isinstance(value, bool)
-    if (field_type is float):
-        return isinstance(value, (int, float)) and not isinstance(value, bool)
-    if (field_type is str):
-        return isinstance(value, str)
-
-    if (isinstance(field_type, type) and issubclass(field_type, edq.util.serial.DictDeserializer)):
-        return isinstance(value, dict)
-
-    if (isinstance(field_type, type)):
-        return isinstance(value, field_type)
-
-    return False
+    return field, value

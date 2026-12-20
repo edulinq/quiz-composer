@@ -32,7 +32,7 @@ def make_with_args(
 
     return make_with_path(args.path, base_out_dir = args.out_dir, seed = args.seed, num_variants = args.variants,
             skip_key = args.skip_key, skip_tex = args.skip_tex, skip_pdf = args.skip_pdf,
-            overrides = getattr(args, 'overrides', []),
+            overrides = args.overrides,
             **kwargs)
 
 def make_with_path(
@@ -213,9 +213,7 @@ def make_pdf(
 
     return out_dir
 
-def modify_parser(
-    parser: argparse.ArgumentParser,
-    ) -> argparse.ArgumentParser:
+def modify_parser(parser: argparse.ArgumentParser) -> argparse.ArgumentParser:
     """ Add PDF-based arguments to the CLI argument parser. """
 
     parser.add_argument('path', metavar = 'PATH',

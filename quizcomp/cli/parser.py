@@ -70,8 +70,8 @@ def add_override_arg(parser: argparse.ArgumentParser) -> None:
     """ Add the standard repeatable quiz field override argument. """
 
     parser.add_argument('--override', dest = 'overrides',
-        action = 'append', type = str, default = [],
-        help = 'Override a quiz field using KEY=VALUE (repeatable; values may be JSON or unquoted strings).')
+        action = 'append', type = str, default = None,
+        help = 'Override a top-level quiz field using quiz.<field>=<value> (may be repeated, values may be JSON).')
 
 def resolve_out_arg(raw_path: str, default_filename: str) -> str:
     """
