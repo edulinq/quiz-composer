@@ -30,6 +30,7 @@ import edq.util.dirent
 import jinja2
 
 import quizcomp.converter.converter
+import quizcomp.data.templates
 import quizcomp.model.base
 import quizcomp.model.config
 import quizcomp.model.constants
@@ -59,7 +60,8 @@ class TemplateConverter(quizcomp.converter.converter.Converter):
 
     def __init__(self,
             format: quizcomp.model.constants.Format,
-            template_dir: str,
+            template_package_subdir: str,
+            template_package_name: str = quizcomp.data.templates.__name__,
             jinja_options: typing.Union[typing.Dict[str, typing.Any], None] = None,
             jinja_filters: typing.Union[typing.Dict[str, typing.Any], None] = None,
             jinja_globals: typing.Union[typing.Dict[str, typing.Any], None] = None,
@@ -67,14 +69,8 @@ class TemplateConverter(quizcomp.converter.converter.Converter):
             **kwargs: typing.Any) -> None:
         super().__init__(**kwargs)
 
-        if (not os.path.isdir(template_dir)):
-            raise ValueError(f"Provided template dir ('{template_dir}') does not exist or is not a dir.")
-
         self.format: quizcomp.model.constants.Format = format
         """ The format being converted to. """
-
-        self.template_dir: str = template_dir
-        """ The directory containing the templates to use. """
 
         self.image_base_dir: typing.Union[str, None] = image_base_dir
         """
@@ -93,7 +89,7 @@ class TemplateConverter(quizcomp.converter.converter.Converter):
         self.jinja_options.update(jinja_options)
 
         self.env: jinja2.Environment = jinja2.Environment(
-            loader = jinja2.FileSystemLoader(self.template_dir, followlinks = True),
+            loader = jinja2.PackageLoader(template_package_name, template_package_subdir),
             **self.jinja_options,
         )
         """ The Jinja environment for this converter. """
