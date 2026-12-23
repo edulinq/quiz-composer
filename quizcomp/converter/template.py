@@ -62,6 +62,7 @@ class TemplateConverter(quizcomp.converter.converter.Converter):
             format: quizcomp.model.constants.Format,
             template_package_subdir: str,
             template_package_name: str = quizcomp.data.templates.__name__,
+            template_dir: typing.Union[str, None] = None,
             jinja_options: typing.Union[typing.Dict[str, typing.Any], None] = None,
             jinja_filters: typing.Union[typing.Dict[str, typing.Any], None] = None,
             jinja_globals: typing.Union[typing.Dict[str, typing.Any], None] = None,
@@ -80,6 +81,15 @@ class TemplateConverter(quizcomp.converter.converter.Converter):
         If set to None, then no images will be stored (even if their source strings get rewritten).
         """
 
+        if ((template_dir is not None) and (not os.path.isdir(template_dir))):
+            raise ValueError(f"Provided template dir ('{template_dir}') does not exist or is not a dir.")
+
+        self.template_dir: typing.Union[str, None] = template_dir
+        """
+        A custom directory containing the templates to use.
+        If set to None, then the builtin templates (from the template package) will be used.
+        """
+
         if (jinja_options is None):
             jinja_options = {}
 
@@ -88,8 +98,14 @@ class TemplateConverter(quizcomp.converter.converter.Converter):
 
         self.jinja_options.update(jinja_options)
 
+        loader: jinja2.BaseLoader
+        if (self.template_dir is not None):
+            loader = jinja2.FileSystemLoader(self.template_dir, followlinks = True)
+        else:
+            loader = jinja2.PackageLoader(template_package_name, template_package_subdir)
+
         self.env: jinja2.Environment = jinja2.Environment(
-            loader = jinja2.PackageLoader(template_package_name, template_package_subdir),
+            loader = loader,
             **self.jinja_options,
         )
         """ The Jinja environment for this converter. """

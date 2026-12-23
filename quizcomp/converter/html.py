@@ -1,5 +1,6 @@
 import logging
 import importlib.resources
+import os
 import typing
 
 import edq.util.dirent
@@ -24,13 +25,23 @@ class HTMLTemplateConverter(quizcomp.converter.template.TemplateConverter):
             **kwargs: typing.Any) -> None:
         super().__init__(format, 'edq-html', **kwargs)
 
-        pathlib_path = importlib.resources.files(quizcomp.data.templates).joinpath('edq-html').joinpath(CSS_FILENAME)
+        css_content: typing.Union[str, None] = None
 
-        if (not pathlib_path.is_file()):
-            _logger.warning("Could not find CSS file: '%s'. Continuing without external CSS.", pathlib_path)
-            self.env.globals['css_content'] = ''
+        if (self.template_dir is not None):
+            css_path = os.path.join(self.template_dir, CSS_FILENAME)
+            if (os.path.isfile(css_path)):
+                css_content = edq.util.dirent.read_file(css_path)
         else:
-            self.env.globals['css_content'] = pathlib_path.read_text(encoding = edq.util.dirent.DEFAULT_ENCODING)
+            pathlib_path = importlib.resources.files(quizcomp.data.templates).joinpath('edq-html').joinpath(CSS_FILENAME)
+            css_path = str(pathlib_path)
+            if (pathlib_path.is_file()):
+                css_content = pathlib_path.read_text(encoding = edq.util.dirent.DEFAULT_ENCODING)
+
+        if (css_content is None):
+            _logger.warning("Could not find CSS file: '%s'. Continuing without external CSS.", css_path)
+            css_content = ''
+
+        self.env.globals['css_content'] = css_content
 
     def finalize(self, quiz: quizcomp.model.quiz.Quiz, text: str) -> str:
         return quizcomp.util.html.clean(text, pretty = True)
