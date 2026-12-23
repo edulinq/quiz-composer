@@ -61,13 +61,18 @@ class QuestionType(enum.Enum):
     TEXT_ONLY = 'text_only'
     TF = 'true_false'
 
-def get_choice_label(index: int, max_choices: int, base_labels: typing.List[str]) -> str:
+def get_choice_label(index: int, max_choices: int,
+        base_labels: typing.Union[typing.List[str], None] = None,
+        ) -> str:
     """
     Get the label for a choice (e.g., "A", "B", "C").
     All labels generated for the same `max_choices` have the same length,
     so up to 26 choices use single letters ("A" to "Z"),
     and more than that use two letters ("AA", "AB", ..., "ZZ").
     """
+
+    if (base_labels is None):
+        base_labels = DEFAULT_CHOICE_BASE_LABELS
 
     max_labels = len(base_labels) ** MAX_CHOICE_LABEL_LENGTH
 

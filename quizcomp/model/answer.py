@@ -580,13 +580,13 @@ class ChoiceAnswers(QuestionAnswers):
         return [choice.to_pod(context) for choice in self.choices]
 
     def get_choices_with_markers(self,
-            question: quizcomp.model.base.CoreType,
+            core_type: quizcomp.model.base.CoreType,
             ) -> typing.List[typing.Tuple[quizcomp.parser.document.ParsedDocument, Choice]]:
         """ Get the choices for this answer along with markers for each (e.g., "A", "B", "C"). """
 
         return [
             (
-                quizcomp.parser.document.ParsedDocument.parse_text(question.get_choice_label(i, len(self.choices))),
+                quizcomp.parser.document.ParsedDocument.parse_text(core_type.get_choice_label(i, len(self.choices))),
                 choice,
             )
             for (i, choice)
@@ -846,7 +846,7 @@ class MatchingAnswers(QuestionAnswers):
             'distractors': [value.to_pod(context) for value in self.distractors],
         }
 
-    def get_tabular_options(self, question: quizcomp.model.base.CoreType) -> typing.List[MatchingAnswerRow]:
+    def get_tabular_options(self, core_type: quizcomp.model.base.CoreType) -> typing.List[MatchingAnswerRow]:
         """
         Get all the matching options laid out in a table.
 
@@ -877,7 +877,7 @@ class MatchingAnswers(QuestionAnswers):
         for (i, right_index) in enumerate(right_indexes):
             right = rights[right_index]
             right_marker = quizcomp.parser.document.ParsedDocument.parse_text(
-                    question.get_choice_label(i, len(right_indexes)))
+                    core_type.get_choice_label(i, len(right_indexes)))
 
             left: typing.Union[TextOption, None] = None
             left_marker = None
@@ -890,7 +890,7 @@ class MatchingAnswers(QuestionAnswers):
 
                 left = lefts[left_index]
                 left_marker = quizcomp.parser.document.ParsedDocument.parse_text(
-                        question.get_choice_label(matching_right_marker_index, len(right_indexes)))
+                        core_type.get_choice_label(matching_right_marker_index, len(right_indexes)))
                 correct_answer = rights[left_index]
 
             options.append(MatchingAnswerRow(left, right, right_marker, left_marker, correct_answer))

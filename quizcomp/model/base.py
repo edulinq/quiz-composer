@@ -188,6 +188,21 @@ class CoreType(edq.util.serial.DictConverter):
         self.style_last: typing.Dict[str, edq.util.serial.PODType] = style_last.copy()
         """ Styles to pass along to the last child of this object. """
 
+        self._check_choice_labels()
+
+    def _check_choice_labels(self) -> None:
+        """ Ensure that any configured choice labels are a list of strings. """
+
+        key = quizcomp.model.config.OPTION_CHOICE_LABELS.key
+
+        for container in [self.attributes, self.attributes_first, self.attributes_last]:
+            if (key not in container):
+                continue
+
+            labels = container[key]
+            if ((not isinstance(labels, list)) or (not all(isinstance(label, str) for label in labels))):
+                raise quizcomp.model.errors.QuizValidationError(f"Choice labels must be a list of strings, found: '{labels}'.", context = self)
+
     def child_count(self) -> int:
         """ Get the number of children for this object. """
 
@@ -392,11 +407,8 @@ class CoreType(edq.util.serial.DictConverter):
         Get the label for a choice (or child) using the labels configured for this object.
         """
 
-        base_labels = self.get_config(quizcomp.model.config.OPTION_CHOICE_LABELS)
-        if ((not isinstance(base_labels, list)) or (not all(isinstance(label, str) for label in base_labels))):
-            raise quizcomp.model.errors.QuizValidationError(f"Choice labels must be a list of strings, found: '{base_labels}'.", context = self)
-
-        return quizcomp.model.constants.get_choice_label(index, max_choices, typing.cast(typing.List[str], base_labels))
+        base_labels = typing.cast(typing.List[str], self.get_config(quizcomp.model.config.OPTION_CHOICE_LABELS))
+        return quizcomp.model.constants.get_choice_label(index, max_choices, base_labels)
 
     def _get_hierarchical_value(self, value_type: str, key: str,
             child: typing.Union['CoreType', None] = None,

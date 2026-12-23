@@ -231,10 +231,9 @@ class TestCoreType(edq.testing.unittest.BaseTest):
             (case_name, parent_kwargs, child_kwargs, expected, error_substring) = test_case
 
             with self.subTest(msg = f"Case {i} ({case_name}):"):
-                child = quizcomp.model.base.CoreType(**child_kwargs)
-                quizcomp.model.base.CoreType(children = [child], **parent_kwargs)
-
                 try:
+                    child = quizcomp.model.base.CoreType(**child_kwargs)
+                    quizcomp.model.base.CoreType(children = [child], **parent_kwargs)
                     actual = child.get_choice_label(1, 3)
                 except Exception as ex:
                     error_string = self.format_error_string(ex)
