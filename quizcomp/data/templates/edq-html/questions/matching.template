@@ -5,13 +5,13 @@
 {% endblock %}
 
 {% block body %}
-    {% for outter_row in this.answers.get_tabular_options() if (outter_row.left is not none) %}
+    {% for outter_row in this.answers.get_tabular_options(this) if (outter_row.left is not none) %}
         {% set left_id = id ~ '.left' ~ loop.index0 %}
 
         <div class='qg-quiz-question-answer-choices'>
             <label for='{{ left_id }}'>{{ outter_row.left.text.to_html() }}</label>
             <select id='{{ left_id }}' name='question-{{ id }}'>
-                {% for inner_row in this.answers.get_tabular_options() %}
+                {% for inner_row in this.answers.get_tabular_options(this) %}
                     {% set right_id = left_id ~ '.right' ~ loop.index0 %}
 
                     {% set selected = 'selected' if (answer_key and (outter_row.correct_marker == inner_row.right_marker)) else '' %}

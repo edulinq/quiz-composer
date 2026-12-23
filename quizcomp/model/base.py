@@ -218,7 +218,7 @@ class CoreType(edq.util.serial.DictConverter):
         if (child_index is None):
             return default
 
-        child_label = quizcomp.model.constants.get_choice_label(child_index, len(self.parent.children))
+        child_label = self.parent.get_choice_label(child_index, len(self.parent.children))
         return f"{self.parent.get_name()} - {type(self).__name__} {child_label}"
 
     def get_parent_index(self) -> typing.Union[int, None]:
@@ -386,6 +386,17 @@ class CoreType(edq.util.serial.DictConverter):
             return default_override
 
         return self.get_config(option, default_override = default_override)
+
+    def get_choice_label(self, index: int, max_choices: int) -> str:
+        """
+        Get the label for a choice (or child) using the labels configured for this object.
+        """
+
+        base_labels = self.get_config(quizcomp.model.config.OPTION_CHOICE_LABELS)
+        if ((not isinstance(base_labels, list)) or (not all(isinstance(label, str) for label in base_labels))):
+            raise quizcomp.model.errors.QuizValidationError(f"Choice labels must be a list of strings, found: '{base_labels}'.", context = self)
+
+        return quizcomp.model.constants.get_choice_label(index, max_choices, typing.cast(typing.List[str], base_labels))
 
     def _get_hierarchical_value(self, value_type: str, key: str,
             child: typing.Union['CoreType', None] = None,

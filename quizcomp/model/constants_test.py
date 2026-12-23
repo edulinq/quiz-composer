@@ -43,7 +43,7 @@ class ConstantsTest(quizcomp.testing.base.BaseTest):
 
             with self.subTest(msg = f"Case {i} ({case_name}):"):
                 try:
-                    actual = quizcomp.model.constants.get_choice_label(index, max_choices)
+                    actual = quizcomp.model.constants.get_choice_label(index, max_choices, quizcomp.model.constants.DEFAULT_CHOICE_BASE_LABELS)
                 except Exception as ex:
                     error_string = self.format_error_string(ex)
                     if (error_substring is None):
@@ -124,6 +124,37 @@ class ConstantsTest(quizcomp.testing.base.BaseTest):
 
         self.assertEqual(f"{group_name} - Question AA", questions[0].get_name())
         self.assertEqual(f"{group_name} - Question BD", questions[-1].get_name())
+
+    def test_choice_label_render_custom(self) -> None:
+        """ Test that custom labels are used for multiple choice questions, including two-character labels. """
+
+        question = quizcomp.model.question.Question.from_pod({
+            'prompt': 'Custom Labels',
+            'question_type': 'multiple_choice',
+            'answers': [{'correct': (i == 0), 'text': f"choice_{i}"} for i in range(4)],
+            'choice_labels': ['Z', 'Y', 'X'],
+        })
+
+        content = _to_markdown(question)
+
+        self.assertIn('ZZ. choice_0', content)
+        self.assertIn('ZY. choice_1', content)
+        self.assertIn('YZ. choice_3', content)
+
+    def test_matching_label_render_custom(self) -> None:
+        """ Test that custom labels are used for matching questions. """
+
+        question = quizcomp.model.question.Question.from_pod({
+            'prompt': 'Custom Labels',
+            'question_type': 'matching',
+            'answers': {'matches': [['left_0', 'right_0'], ['left_1', 'right_1']]},
+            'choice_labels': ['1', '2', '3'],
+        })
+
+        content = _to_markdown(question, answer_key = True)
+
+        self.assertIn('1. right_0', content)
+        self.assertIn('left_1: *2. right_1*', content)
 
 def _to_markdown(question: quizcomp.model.question.Question, answer_key: bool = False) -> str:
     """ Convert a question to markdown. """

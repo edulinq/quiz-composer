@@ -8,6 +8,7 @@ import edq.util.enum
 import edq.util.parse
 import edq.util.serial
 
+import quizcomp.model.base
 import quizcomp.model.constants
 import quizcomp.model.errors
 import quizcomp.model.feedback
@@ -578,12 +579,14 @@ class ChoiceAnswers(QuestionAnswers):
             ) -> edq.util.serial.PODType:
         return [choice.to_pod(context) for choice in self.choices]
 
-    def get_choices_with_markers(self) -> typing.List[typing.Tuple[quizcomp.parser.document.ParsedDocument, Choice]]:
+    def get_choices_with_markers(self,
+            question: quizcomp.model.base.CoreType,
+            ) -> typing.List[typing.Tuple[quizcomp.parser.document.ParsedDocument, Choice]]:
         """ Get the choices for this answer along with markers for each (e.g., "A", "B", "C"). """
 
         return [
             (
-                quizcomp.parser.document.ParsedDocument.parse_text(quizcomp.model.constants.get_choice_label(i, len(self.choices))),
+                quizcomp.parser.document.ParsedDocument.parse_text(question.get_choice_label(i, len(self.choices))),
                 choice,
             )
             for (i, choice)
@@ -843,7 +846,7 @@ class MatchingAnswers(QuestionAnswers):
             'distractors': [value.to_pod(context) for value in self.distractors],
         }
 
-    def get_tabular_options(self) -> typing.List[MatchingAnswerRow]:
+    def get_tabular_options(self, question: quizcomp.model.base.CoreType) -> typing.List[MatchingAnswerRow]:
         """
         Get all the matching options laid out in a table.
 
@@ -874,7 +877,7 @@ class MatchingAnswers(QuestionAnswers):
         for (i, right_index) in enumerate(right_indexes):
             right = rights[right_index]
             right_marker = quizcomp.parser.document.ParsedDocument.parse_text(
-                    quizcomp.model.constants.get_choice_label(i, len(right_indexes)))
+                    question.get_choice_label(i, len(right_indexes)))
 
             left: typing.Union[TextOption, None] = None
             left_marker = None
@@ -887,7 +890,7 @@ class MatchingAnswers(QuestionAnswers):
 
                 left = lefts[left_index]
                 left_marker = quizcomp.parser.document.ParsedDocument.parse_text(
-                        quizcomp.model.constants.get_choice_label(matching_right_marker_index, len(right_indexes)))
+                        question.get_choice_label(matching_right_marker_index, len(right_indexes)))
                 correct_answer = rights[left_index]
 
             options.append(MatchingAnswerRow(left, right, right_marker, left_marker, correct_answer))

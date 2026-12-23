@@ -6,7 +6,7 @@
 
 <% block body %>
     \begin{tabular}{ >{\centering\arraybackslash}m{0.08\textwidth} m{0.17\textwidth} }
-        <% for row in this.answers.get_tabular_options() if (row.left is not none) %>
+        <% for row in this.answers.get_tabular_options(this) if (row.left is not none) %>
             <% set left_id = id ~ '.left' ~ loop.index0 %>
 
             <% if (answer_key) %>
@@ -17,7 +17,7 @@
         <% endfor %>
     \end{tabular}
     \begin{tabular}{ >{\centering\arraybackslash}m{0.05\textwidth} m{0.60\textwidth} }
-        <% for row in this.answers.get_tabular_options() %>
+        <% for row in this.answers.get_tabular_options(this) %>
             << row.right_marker.to_tex() >>. & << row.right.text.to_tex() >> \\[0.5cm]
         <% endfor %>
     \end{tabular}

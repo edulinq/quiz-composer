@@ -61,7 +61,7 @@ class QuestionType(enum.Enum):
     TEXT_ONLY = 'text_only'
     TF = 'true_false'
 
-def get_choice_label(index: int, max_choices: int) -> str:
+def get_choice_label(index: int, max_choices: int, base_labels: typing.List[str]) -> str:
     """
     Get the label for a choice (e.g., "A", "B", "C").
     All labels generated for the same `max_choices` have the same length,
@@ -69,13 +69,15 @@ def get_choice_label(index: int, max_choices: int) -> str:
     and more than that use two letters ("AA", "AB", ..., "ZZ").
     """
 
-    if ((max_choices < 1) or (max_choices > MAX_CHOICES)):
-        raise ValueError(f"The number of choices must be between 1 and {MAX_CHOICES}, found {max_choices}.")
+    max_labels = len(base_labels) ** MAX_CHOICE_LABEL_LENGTH
+
+    if ((max_choices < 1) or (max_choices > max_labels)):
+        raise ValueError(f"The number of choices must be between 1 and {max_labels}, found {max_choices}.")
 
     if ((index < 0) or (index >= max_choices)):
         raise ValueError(f"Choice index must be between 0 and {max_choices - 1}, found {index}.")
 
-    num_characters = len(DEFAULT_CHOICE_BASE_LABELS)
+    num_characters = len(base_labels)
 
     # Find how many letters are needed so that every choice gets a label of the same length.
     length = 1
@@ -85,6 +87,6 @@ def get_choice_label(index: int, max_choices: int) -> str:
     letters = []
     for _ in range(length):
         (index, remainder) = divmod(index, num_characters)
-        letters.append(DEFAULT_CHOICE_BASE_LABELS[remainder])
+        letters.append(base_labels[remainder])
 
     return ''.join(reversed(letters))
