@@ -56,7 +56,7 @@ if not set explicitly.
 | `custom_header`   | Plain String  | true       | An alternate header for a question. An empty string for no header. |
 | `skip_numbering`  | Boolean       | true       | Whether this question should skip incrementing the question number. |
 | `shuffle_answers` | Boolean       | true       | Whether to shuffle the order of the choices for this question. The final value is the conjunction of values from the quiz, group, and question. |
-| `choice_labels`   | List          | true       | The labels used for this question's choices. Defaults to A-Z. |
+| `choice_labels`   | List of Strings | true     | The labels used for choices and unnamed groups/questions, e.g., `["1", "2", "3"]`. Defaults to A-Z. |
 | `hints`           | Object        | true       | Formatting hints passed the converter about this question. We will note any question type that specifically looks for hints. |
 | `feedback`        | Object        | false      | Feedback to be given to the student upon completion of the question/quiz. Feedback can be on the question and answer level. Support for feedback can greatly vary between output modes. |
 

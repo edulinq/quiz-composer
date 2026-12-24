@@ -307,7 +307,7 @@ For all available options, see the [API Documentation](https://edulinq.github.io
 | `pick_count`            | Integer        | false     | 1            | false      | The number of questions to randomly pick from this group, see [Question Selection from Groups](#question-selection-from-groups). |
 | `points`                | Number         | false     | 10           | true       | The number of points each question from this group is worth. |
 | `shuffle_answers`       | Boolean        | false     | true         | true       | Whether to shuffle question answers/choices, see [Answer Shuffling](#answer-shuffling). |
-| `choice_labels`         | List of Strings | false    | A-Z          | true       | The labels used for choices and unnamed questions. |
+| `choice_labels`         | List of Strings | false    | A-Z          | true       | The labels used for choices and unnamed groups/questions, e.g., `["1", "2", "3"]`. |
 | `pick_with_replacement` | Boolean        | false     | true         | false      | Whether to select questions from groups with replacement, see [Question Selection from Groups](#question-selection-from-groups). |
 | `custom_header`         | Plain String   | true      | null/None    | true       | An alternate header for a question. An empty string for no header. |
 | `skip_numbering`        | Boolean        | true      | false        | true       | Whether this question should skip incrementing the question number. |
