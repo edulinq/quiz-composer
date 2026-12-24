@@ -47,6 +47,12 @@ class ParsedDocument(edq.util.serial.PODSerializer):
         self.context: edq.util.serial.SerializationContext = context
         """ The context the text was parsed in. """
 
+        self.core_style: typing.Dict[str, typing.Any] = {}
+        """
+        Style from the core type that contains this document.
+        This style is used as the base style when rendering.
+        """
+
     def tokens_updated(self) -> None:
         """ Update the cached text in the document under the assumption that tokens were modified. """
 
@@ -94,6 +100,12 @@ class ParsedDocument(edq.util.serial.PODSerializer):
 
         if (context is None):
             context = quizcomp.parser.common.RenderContext(**kwargs)
+
+            # Use the core type's style as the base, but let any style passed in override it.
+            if (len(self.core_style) > 0):
+                style = dict(self.core_style)
+                style.update(context.style)
+                context.style = style
 
             if (kwargs.get('base_dir', None) is None):
                 context.base_dir = self.context.base_dir
