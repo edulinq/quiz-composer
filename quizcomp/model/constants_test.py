@@ -18,32 +18,36 @@ class ConstantsTest(quizcomp.testing.base.BaseTest):
     def test_get_choice_label_base(self) -> None:
         """ Test getting the label for a single choice. """
 
-        # [(name, index, max choices, expected label, error substring), ...]
-        test_cases: typing.List[typing.Tuple[str, int, int, str, typing.Union[str, None]]] = [
-            ('Single Choice', 0, 1, 'A', None),
-            ('Few Choices - First', 0, 5, 'A', None),
-            ('Few Choices - Last', 4, 5, 'E', None),
-            ('Single Letters - Last', 25, 26, 'Z', None),
+        # [(name, index, max choices, base labels, expected label, error substring), ...]
+        test_cases: typing.List[typing.Tuple[str, int, int, typing.Union[typing.List[str], None], str, typing.Union[str, None]]] = [
+            ('Single Choice', 0, 1, None, 'A', None),
+            ('Few Choices - First', 0, 5, None, 'A', None),
+            ('Few Choices - Last', 4, 5, None, 'E', None),
+            ('Single Letters - Last', 25, 26, None, 'Z', None),
 
-            ('Two Letters - First', 0, 27, 'AA', None),
-            ('Two Letters - Second', 1, 27, 'AB', None),
-            ('Two Letters - Carry', 26, 27, 'BA', None),
-            ('Two Letters - Thirty', 29, 30, 'BD', None),
-            ('Two Letters - Max First', 0, 676, 'AA', None),
-            ('Two Letters - Max Last', 675, 676, 'ZZ', None),
+            ('Two Letters - First', 0, 27, None, 'AA', None),
+            ('Two Letters - Second', 1, 27, None, 'AB', None),
+            ('Two Letters - Carry', 26, 27, None, 'BA', None),
+            ('Two Letters - Thirty', 29, 30, None, 'BD', None),
+            ('Two Letters - Max First', 0, 676, None, 'AA', None),
+            ('Two Letters - Max Last', 675, 676, None, 'ZZ', None),
 
-            ('Error - Negative Index', -1, 5, '', 'between 0 and 4'),
-            ('Error - Index Too Large', 5, 5, '', 'between 0 and 4'),
-            ('Error - No Choices', 0, 0, '', 'between 1 and 676'),
-            ('Error - Too Many Choices', 0, 677, '', 'between 1 and 676'),
+            ('Custom - Single', 1, 3, ['1', '2', '3'], '2', None),
+            ('Custom - Reversed', 0, 3, ['Z', 'Y', 'X'], 'Z', None),
+            ('Custom - Two Letters', 3, 4, ['Z', 'Y', 'X'], 'YZ', None),
+
+            ('Error - Negative Index', -1, 5, None, '', 'between 0 and 4'),
+            ('Error - Index Too Large', 5, 5, None, '', 'between 0 and 4'),
+            ('Error - No Choices', 0, 0, None, '', 'between 1 and 676'),
+            ('Error - Too Many Choices', 0, 677, None, '', 'between 1 and 676'),
         ]
 
         for (i, test_case) in enumerate(test_cases):
-            (case_name, index, max_choices, expected, error_substring) = test_case
+            (case_name, index, max_choices, base_labels, expected, error_substring) = test_case
 
             with self.subTest(msg = f"Case {i} ({case_name}):"):
                 try:
-                    actual = quizcomp.model.constants.get_choice_label(index, max_choices)
+                    actual = quizcomp.model.constants.get_choice_label(index, max_choices, base_labels)
                 except Exception as ex:
                     error_string = self.format_error_string(ex)
                     if (error_substring is None):
@@ -124,6 +128,37 @@ class ConstantsTest(quizcomp.testing.base.BaseTest):
 
         self.assertEqual(f"{group_name} - Question AA", questions[0].get_name())
         self.assertEqual(f"{group_name} - Question BD", questions[-1].get_name())
+
+    def test_choice_label_render_custom(self) -> None:
+        """ Test that custom labels are used for multiple choice questions, including two-character labels. """
+
+        question = quizcomp.model.question.Question.from_pod({
+            'prompt': 'Custom Labels',
+            'question_type': 'multiple_choice',
+            'answers': [{'correct': (i == 0), 'text': f"choice_{i}"} for i in range(4)],
+            'choice_labels': ['Z', 'Y', 'X'],
+        })
+
+        content = _to_markdown(question)
+
+        self.assertIn('ZZ. choice_0', content)
+        self.assertIn('ZY. choice_1', content)
+        self.assertIn('YZ. choice_3', content)
+
+    def test_matching_label_render_custom(self) -> None:
+        """ Test that custom labels are used for matching questions. """
+
+        question = quizcomp.model.question.Question.from_pod({
+            'prompt': 'Custom Labels',
+            'question_type': 'matching',
+            'answers': {'matches': [['left_0', 'right_0'], ['left_1', 'right_1']]},
+            'choice_labels': ['1', '2', '3'],
+        })
+
+        content = _to_markdown(question, answer_key = True)
+
+        self.assertIn('1. right_0', content)
+        self.assertIn('left_1: *2. right_1*', content)
 
 def _to_markdown(question: quizcomp.model.question.Question, answer_key: bool = False) -> str:
     """ Convert a question to markdown. """
