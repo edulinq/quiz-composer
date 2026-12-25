@@ -282,39 +282,39 @@ All the same options for creating PDFs (`quizcomp.cli.pdf.create`) can be used.
 Below are some common fields used in the **quiz** JSON configuration.
 For all available options, see the [API Documentation](https://edulinq.github.io/quiz-composer/docs/latest/quizcomp/model/quiz.html#Quiz).
 
-| Key                     | Type           | Required? | Default      | Description |
-|-------------------------|----------------|-----------|--------------|-------------|
-| `name`                  | Plain String   | true      |              | The name of the quiz. |
-| `course_name`           | Plain String   | false     | empty string | The name of the course for this quiz. |
-| `term_name`             | Plain String   | false     | empty string | The name of the term this quiz is given in. |
-| `description`           | Parsed String  | true      |              | The description of the quiz. May also be [provided in MD file](#quiz-descriptions). |
-| `date`                  | Plain String   | false     | today        | An [ISO 8601](https://docs.python.org/3/library/datetime.html#datetime.datetime.fromisoformat) date string. |
-| `time_limit_mins`       | Integer        | false     | null/None    | The time limit of the quiz, null/None for no limit. |
-| `shuffle_answers`       | Boolean        | false     | true         | Whether to shuffle question answers/choices, see [Answer Shuffling](#answer-shuffling). |
-| `choice_labels`         | List of Strings | false    | A-Z          | The labels used for choices and unnamed groups/questions, e.g., `["1", "2", "3"]`. |
-| `pick_with_replacement` | Boolean        | false     | true         | Whether to select questions from groups with replacement, see [Question Selection from Groups](#question-selection-from-groups). |
-| `version`               | Plain String   | false     | current git commit hash | The name of the quiz. |
-| `groups`                | Object         | true      |              | The question groups. |
+| Key                     | Type            | Required? | Default      | Description |
+|-------------------------|-----------------|-----------|--------------|-------------|
+| `name`                  | Plain String    | true      |              | The name of the quiz. |
+| `course_name`           | Plain String    | false     | empty string | The name of the course for this quiz. |
+| `term_name`             | Plain String    | false     | empty string | The name of the term this quiz is given in. |
+| `description`           | Parsed String   | true      |              | The description of the quiz. May also be [provided in MD file](#quiz-descriptions). |
+| `date`                  | Plain String    | false     | today        | An [ISO 8601](https://docs.python.org/3/library/datetime.html#datetime.datetime.fromisoformat) date string. |
+| `time_limit_mins`       | Integer         | false     | null/None    | The time limit of the quiz, null/None for no limit. |
+| `shuffle_answers`       | Boolean         | false     | true         | Whether to shuffle question answers/choices, see [Answer Shuffling](#answer-shuffling). |
+| `choice_labels`         | List of Strings | false     | A-Z          | The labels used for choices and unnamed groups/questions, e.g., `["1", "2", "3"]`. |
+| `pick_with_replacement` | Boolean         | false     | true         | Whether to select questions from groups with replacement, see [Question Selection from Groups](#question-selection-from-groups). |
+| `version`               | Plain String    | false     | current git commit hash | The name of the quiz. |
+| `groups`                | Object          | true      |              | The question groups. |
 
 
 Below are some common fields used in the **group** JSON configuration.
 The `Inherited?` column indicates values that will be inherited by questions within the group.
 For all available options, see the [API Documentation](https://edulinq.github.io/quiz-composer/docs/latest/quizcomp/model/group.html#Group).
 
-| Key                     | Type           | Required? | Default      | Inherited? | Description |
-|-------------------------|----------------|-----------|--------------|------------|-------------|
-| `name`                  | Plain String   | true      |              | true       | The name of the question group. |
-| `pick_count`            | Integer        | false     | 1            | false      | The number of questions to randomly pick from this group, see [Question Selection from Groups](#question-selection-from-groups). |
-| `points`                | Number         | false     | 10           | true       | The number of points each question from this group is worth. |
-| `shuffle_answers`       | Boolean        | false     | true         | true       | Whether to shuffle question answers/choices, see [Answer Shuffling](#answer-shuffling). |
-| `choice_labels`         | List of Strings | false    | A-Z          | true       | The labels used for choices and unnamed groups/questions, e.g., `["1", "2", "3"]`. |
-| `pick_with_replacement` | Boolean        | false     | true         | false      | Whether to select questions from groups with replacement, see [Question Selection from Groups](#question-selection-from-groups). |
-| `custom_header`         | Plain String   | true      | null/None    | true       | An alternate header for a question. An empty string for no header. |
-| `skip_numbering`        | Boolean        | true      | false        | true       | Whether this question should skip incrementing the question number. |
-| `hints`                 | Object         | true      | empty object | true       | Formatting hints passed the converter about the questions in this group. |
-| `hints_first`           | Object         | true      | empty object | true*      | Hints inherited only by the first question in this group. |
-| `hints_last`            | Object         | true      | empty object | true*      | Hints inherited only by the last question in this group. |
-| `questions`             | Plain String   | true      |              | false      | The questions in the group. |
+| Key                     | Type            | Required? | Default      | Inherited? | Description |
+|-------------------------|-----------------|-----------|--------------|------------|-------------|
+| `name`                  | Plain String    | true      |              | true       | The name of the question group. |
+| `pick_count`            | Integer         | false     | 1            | false      | The number of questions to randomly pick from this group, see [Question Selection from Groups](#question-selection-from-groups). |
+| `points`                | Number          | false     | 10           | true       | The number of points each question from this group is worth. |
+| `shuffle_answers`       | Boolean         | false     | true         | true       | Whether to shuffle question answers/choices, see [Answer Shuffling](#answer-shuffling). |
+| `choice_labels`         | List of Strings | false     | A-Z          | true       | The labels used for choices and unnamed groups/questions, e.g., `["1", "2", "3"]`. |
+| `pick_with_replacement` | Boolean         | false     | true         | false      | Whether to select questions from groups with replacement, see [Question Selection from Groups](#question-selection-from-groups). |
+| `custom_header`         | Plain String    | true      | null/None    | true       | An alternate header for a question. An empty string for no header. |
+| `skip_numbering`        | Boolean         | true      | false        | true       | Whether this question should skip incrementing the question number. |
+| `hints`                 | Object          | true      | empty object | true       | Formatting hints passed the converter about the questions in this group. |
+| `hints_first`           | Object          | true      | empty object | true*      | Hints inherited only by the first question in this group. |
+| `hints_last`            | Object          | true      | empty object | true*      | Hints inherited only by the last question in this group. |
+| `questions`             | Plain String    | true      |              | false      | The questions in the group. |
 
 ### Answer Shuffling
 

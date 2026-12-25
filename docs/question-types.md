@@ -47,18 +47,18 @@ Here are common fields that all question types share.
 Some fields will be inherited from the group the question is located in,
 if not set explicitly.
 
-| Key               | Type          | Inherited? | Usage |
-|-------------------|---------------|------------|-------|
-| `question_type`   | Plain String  | false      | The type of the question. See the details for each question type below for the correct value of this field. |
-| `prompt`          | Parsed String | false      | The prompt displayed for a question. All questions require a prompt. See [this additional description](/README.md#question-prompts). |
-| `posints`         | Number        | true       | The max points available for the question. Defaults to 0. |
-| `answers`         | -             | false      | The definition of the answer or possible answers for a question. Because of the diverse nature of questions, the answers value will look different for different question types. |
-| `custom_header`   | Plain String  | true       | An alternate header for a question. An empty string for no header. |
-| `skip_numbering`  | Boolean       | true       | Whether this question should skip incrementing the question number. |
-| `shuffle_answers` | Boolean       | true       | Whether to shuffle the order of the choices for this question. The final value is the conjunction of values from the quiz, group, and question. |
-| `choice_labels`   | List of Strings | true     | The labels used for choices and unnamed groups/questions, e.g., `["1", "2", "3"]`. Defaults to A-Z. |
-| `hints`           | Object        | true       | Formatting hints passed the converter about this question. We will note any question type that specifically looks for hints. |
-| `feedback`        | Object        | false      | Feedback to be given to the student upon completion of the question/quiz. Feedback can be on the question and answer level. Support for feedback can greatly vary between output modes. |
+| Key               | Type            | Inherited? | Usage |
+|-------------------|-----------------|------------|-------|
+| `question_type`   | Plain String    | false      | The type of the question. See the details for each question type below for the correct value of this field. |
+| `prompt`          | Parsed String   | false      | The prompt displayed for a question. All questions require a prompt. See [this additional description](/README.md#question-prompts). |
+| `posints`         | Number          | true       | The max points available for the question. Defaults to 0. |
+| `answers`         | -               | false      | The definition of the answer or possible answers for a question. Because of the diverse nature of questions, the answers value will look different for different question types. |
+| `custom_header`   | Plain String    | true       | An alternate header for a question. An empty string for no header. |
+| `skip_numbering`  | Boolean         | true       | Whether this question should skip incrementing the question number. |
+| `shuffle_answers` | Boolean         | true       | Whether to shuffle the order of the choices for this question. The final value is the conjunction of values from the quiz, group, and question. |
+| `choice_labels`   | List of Strings | true       | The labels used for choices and unnamed groups/questions, e.g., `["1", "2", "3"]`. Defaults to A-Z. |
+| `hints`           | Object          | true       | Formatting hints passed the converter about this question. We will note any question type that specifically looks for hints. |
+| `feedback`        | Object          | false      | Feedback to be given to the student upon completion of the question/quiz. Feedback can be on the question and answer level. Support for feedback can greatly vary between output modes. |
 
 ### Hints
 
