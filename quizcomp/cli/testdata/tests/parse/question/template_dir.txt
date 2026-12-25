@@ -1,0 +1,12 @@
+{
+    "cli": "quizcomp.cli.parse.question",
+    "arguments": [
+        "__DATA_DIR__(../../../testdata/questions/good/mcq-basic/question.json)",
+        "--format", "md",
+        "--template-dir", "__DATA_DIR__(template-md)",
+    ],
+}
+---
+# Custom Quiz: Dummy Name
+
+Custom Question 1: Multiple Choice: Basic

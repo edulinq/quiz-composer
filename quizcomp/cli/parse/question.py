@@ -25,7 +25,7 @@ def run_cli(args: argparse.Namespace) -> int:
     content = quizcomp.converter.convert.convert_question(
         question,
         format = quizcomp.model.constants.Format(args.format),
-        constructor_args = {'answer_key': args.answer_key},
+        constructor_args = {'answer_key': args.answer_key, 'template_dir': args.template_dir},
     )
 
     print(content)
@@ -56,6 +56,8 @@ def _get_parser() -> argparse.ArgumentParser:
     parser.add_argument('--key', dest = 'answer_key',
         action = 'store_true', default = False,
         help = 'Generate an answer key instead of a blank quiz (default: %(default)s).')
+
+    quizcomp.cli.parser.add_template_dir_arg(parser)
 
     return parser
 

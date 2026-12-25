@@ -1,0 +1,11 @@
+{
+    "cli": "quizcomp.cli.qti.create",
+    "arguments": [
+        "__DATA_DIR__(../../../testdata/quizzes/good/simple/quiz.json)",
+        "--out", "__TEMP_DIR__(quiz.qti.zip)",
+        "--template-dir", "ZZZ",
+    ],
+    "error": true
+}
+---
+builtins.ValueError: Provided template dir ('ZZZ') does not exist or is not a dir.

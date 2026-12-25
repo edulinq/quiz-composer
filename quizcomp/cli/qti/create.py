@@ -23,7 +23,7 @@ def run_cli(args: argparse.Namespace) -> int:
 
     out_path = quizcomp.cli.parser.resolve_out_arg(args.out, f'{quiz.get_name()}.qti.zip')  # pylint: disable=no-member
 
-    converter = quizcomp.converter.qti.QTITemplateConverter(out_path = out_path, canvas = args.canvas)
+    converter = quizcomp.converter.qti.QTITemplateConverter(out_path = out_path, canvas = args.canvas, template_dir = args.template_dir)
     converter.convert_quiz(quiz)
 
     return 0
@@ -43,6 +43,8 @@ def _get_parser() -> argparse.ArgumentParser:
         help = 'Create the QTI with Canvas-specific tweaks (default: %(default)s).')
 
     quizcomp.cli.parser.add_out_arg(parser, '<name>.qti.zip')
+
+    quizcomp.cli.parser.add_template_dir_arg(parser)
 
     parser.add_argument('path', metavar = 'PATH',
         type = str,

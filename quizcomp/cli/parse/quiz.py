@@ -33,7 +33,7 @@ def run_cli(args: argparse.Namespace) -> int:
     content = quizcomp.converter.convert.convert_variant(
             variant,
             format = quizcomp.model.constants.Format(args.format),
-            constructor_args = {'answer_key': args.answer_key})
+            constructor_args = {'answer_key': args.answer_key, 'template_dir': args.template_dir})
 
     print(content)
 
@@ -75,6 +75,8 @@ def _get_parser() -> argparse.ArgumentParser:
     parser.add_argument('--seed', dest = 'seed',
         action = 'store', type = int, default = None,
         help = 'The random seed to use (defaults to a random seed).')
+
+    quizcomp.cli.parser.add_template_dir_arg(parser)
 
     return parser
 

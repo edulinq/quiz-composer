@@ -66,6 +66,15 @@ def add_out_arg(
                 + ' Finally if the path does not exist, the result will be written to the full path (creating any parent directories along the way).'
                 + ' (default: %(default)s).'))
 
+def add_template_dir_arg(parser: argparse.ArgumentParser) -> None:
+    """
+    Add a standard argument for using a custom template dir to an argparse parser.
+    """
+
+    parser.add_argument('--template-dir', dest = 'template_dir',
+        action = 'store', type = str, default = None,
+        help = 'Load templates from this dir instead of using the builtin templates (default: %(default)s).')
+
 def resolve_out_arg(raw_path: str, default_filename: str) -> str:
     """
     Resolve the out argument with the semantics of add_out_arg(),
