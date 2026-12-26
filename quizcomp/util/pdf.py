@@ -9,6 +9,7 @@ import edq.util.dirent
 import edq.util.json
 import edq.util.time
 
+import quizcomp.cli.parser
 import quizcomp.converter.tex
 import quizcomp.external.latex
 import quizcomp.model.question
@@ -247,8 +248,7 @@ def modify_parser(parser: argparse.ArgumentParser) -> argparse.ArgumentParser:
         action = 'store', type = int, default = None,
         help = 'The random seed to use (defaults to a random seed).')
 
-    parser.add_argument('--template-dir', dest = 'template_dir',
-        action = 'store', type = str, default = None,
-        help = 'Load TeX templates from this dir instead of using the builtin templates (default: %(default)s).')
+    # The template dir is required for the PDF args, so always add it (even if the caller already did).
+    quizcomp.cli.parser.add_template_dir_arg(parser)
 
     return parser

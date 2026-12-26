@@ -6,7 +6,7 @@ However if you wish to tinker with them,
 this document contains useful details.
 
 If you want to use your own templates instead,
-pass the `--template-dir` option to any CLI command that creates a quiz (e.g., `quizcomp.cli.parse.quiz` or `quizcomp.cli.pdf.create`),
+pass the `--template-dir` option to any CLI command that creates a quiz/question (e.g., `quizcomp.cli.parse.quiz` or `quizcomp.cli.pdf.create`),
 or the `template_dir` argument to a template converter's constructor.
 When provided, templates will be loaded from that directory instead of from the builtin templates.
 The easiest way to get started is to copy one of the builtin template directories

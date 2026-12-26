@@ -20,6 +20,7 @@ def get_parser(description: str,
         include_net: bool = False,
         include_katex: bool = False,
         include_latex: bool = False,
+        include_template_dir: bool = False,
         ) -> argparse.ArgumentParser:
     """
     Get an argument parser specialized for the Quiz Composer.
@@ -29,11 +30,18 @@ def get_parser(description: str,
         'config_filename': CONFIG_FILENAME,
     }
 
+    # Some arguments (e.g., the template dir) may be added more than once,
+    # so let later definitions replace earlier ones.
+    argparse_options = {
+        'conflict_handler': 'resolve',
+    }
+
     parser = edq.core.argparser.get_default_parser(
             description,
             version = f"v{version}",
             include_net = include_net,
             config_options = config_options,
+            argparse_options = argparse_options,
     )
 
     if (include_katex):
@@ -41,6 +49,9 @@ def get_parser(description: str,
 
     if (include_latex):
         parser.register_callbacks('latex', quizcomp.external.latex.set_cli_args, quizcomp.external.latex.init_from_args)
+
+    if (include_template_dir):
+        add_template_dir_arg(parser)
 
     return typing.cast(argparse.ArgumentParser, parser)
 

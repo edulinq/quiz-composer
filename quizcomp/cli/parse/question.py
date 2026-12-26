@@ -42,6 +42,7 @@ def _get_parser() -> argparse.ArgumentParser:
 
     parser = quizcomp.cli.parser.get_parser(__doc__.strip(),
         include_katex = True,
+        include_template_dir = True,
     )
 
     parser.add_argument('path', metavar = 'PATH',
@@ -56,8 +57,6 @@ def _get_parser() -> argparse.ArgumentParser:
     parser.add_argument('--key', dest = 'answer_key',
         action = 'store_true', default = False,
         help = 'Generate an answer key instead of a blank quiz (default: %(default)s).')
-
-    quizcomp.cli.parser.add_template_dir_arg(parser)
 
     return parser
 

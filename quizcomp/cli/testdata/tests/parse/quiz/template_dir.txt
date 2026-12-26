@@ -3,7 +3,7 @@
     "arguments": [
         "__DATA_DIR__(../../../testdata/quizzes/good/simple/quiz.json)",
         "--format", "md",
-        "--template-dir", "__DATA_DIR__(template-md)",
+        "--template-dir", "__DATA_DIR__(templates/minimal-md)",
     ],
 }
 ---

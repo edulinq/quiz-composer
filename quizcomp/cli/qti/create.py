@@ -36,15 +36,15 @@ def main() -> int:
 def _get_parser() -> argparse.ArgumentParser:
     """ Get the parser. """
 
-    parser = quizcomp.cli.parser.get_parser(__doc__.strip())
+    parser = quizcomp.cli.parser.get_parser(__doc__.strip(),
+        include_template_dir = True,
+    )
 
     parser.add_argument('--canvas', dest = 'canvas',
         action = 'store_true', default = False,
         help = 'Create the QTI with Canvas-specific tweaks (default: %(default)s).')
 
     quizcomp.cli.parser.add_out_arg(parser, '<name>.qti.zip')
-
-    quizcomp.cli.parser.add_template_dir_arg(parser)
 
     parser.add_argument('path', metavar = 'PATH',
         type = str,
