@@ -23,7 +23,7 @@ def run_cli(args: argparse.Namespace) -> int:
 
     out_path = quizcomp.cli.parser.resolve_out_arg(args.out, f'{quiz.get_name()}.qti.zip')  # pylint: disable=no-member
 
-    converter = quizcomp.converter.qti.QTITemplateConverter(out_path = out_path, canvas = args.canvas)
+    converter = quizcomp.converter.qti.QTITemplateConverter(out_path = out_path, canvas = args.canvas, template_dir = args.template_dir)
     converter.convert_quiz(quiz)
 
     return 0
@@ -36,7 +36,9 @@ def main() -> int:
 def _get_parser() -> argparse.ArgumentParser:
     """ Get the parser. """
 
-    parser = quizcomp.cli.parser.get_parser(__doc__.strip())
+    parser = quizcomp.cli.parser.get_parser(__doc__.strip(),
+        include_template_dir = True,
+    )
 
     parser.add_argument('--canvas', dest = 'canvas',
         action = 'store_true', default = False,

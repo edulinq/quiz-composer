@@ -1,0 +1,3 @@
+# Custom Quiz: {{ this.name }}
+
+{{ children_content }}

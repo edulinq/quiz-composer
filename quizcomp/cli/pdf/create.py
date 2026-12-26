@@ -24,6 +24,7 @@ def _get_parser() -> argparse.ArgumentParser:
 
     parser = quizcomp.cli.parser.get_parser(__doc__.strip(),
         include_latex = True,
+        include_template_dir = True,
     )
 
     quizcomp.util.pdf.modify_parser(parser)
