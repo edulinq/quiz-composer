@@ -1,0 +1,10 @@
+{
+    "cli": "quizcomp.cli.parse.quiz",
+    "arguments": [
+        "--override", "quiz.date",
+        "__DATA_DIR__(../../../testdata/quizzes/good/simple/quiz.json)"
+    ],
+    "error": true
+}
+---
+builtins.ValueError: Override 'quiz.date' is not in the form 'quiz.<field>=<value>'.

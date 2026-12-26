@@ -8,28 +8,6 @@ import quizcomp.model.quiz
 OVERRIDE_PREFIX: str = 'quiz'
 """ The required prefix for override keys (e.g., `quiz.date`). """
 
-OVERRIDE_FIELDS: typing.Dict[str, typing.Tuple[type, ...]] = {
-    'allowed_attempts': (int,),
-    'assignment_group': (str,),
-    'attributes': (dict,),
-    'course_name': (str,),
-    'date': (float, int, str),
-    'hide_results': (str,),
-    'hints': (dict,),
-    'lms_id': (str,),
-    'name': (str,),
-    'points': (float, int),
-    'practice': (bool,),
-    'publish': (bool,),
-    'scoring_policy': (str,),
-    'show_correct_answers': (bool,),
-    'style': (dict,),
-    'term_name': (str,),
-    'time_limit_mins': (int,),
-    'version': (str,),
-}
-""" The top-level quiz fields that may be overridden, and the types their raw values may have. """
-
 def apply_overrides(
         quiz: quizcomp.model.quiz.Quiz,
         overrides: typing.Union[typing.Sequence[str], None],
@@ -60,20 +38,16 @@ def _parse_override(override: str) -> typing.Tuple[str, typing.Any]:
         raise ValueError(f"Override '{override}' is not in the form '{OVERRIDE_PREFIX}.<field>=<value>'.")
 
     (prefix, _, field) = key.partition('.')
-    if (prefix != OVERRIDE_PREFIX):
-        raise ValueError(f"Override '{override}' does not start with '{OVERRIDE_PREFIX}.'.")
+    if ((prefix != OVERRIDE_PREFIX) or (len(field) == 0)):
+        raise ValueError(f"Override '{override}' does not start with '{OVERRIDE_PREFIX}.<field>'.")
 
-    if (field not in OVERRIDE_FIELDS):
-        raise ValueError(f"Override '{override}' has an unknown quiz field: '{field}'.")
+    skip_fields = quizcomp.model.quiz.Quiz.serialization_skip_fields
+    if ((skip_fields is not None) and (field in skip_fields)):
+        raise ValueError(f"Override '{override}' cannot set skipped field: '{field}'.")
 
     try:
         value = edq.util.json.loads(raw_value)
     except ValueError:
         value = raw_value
-
-    # Bools are ints in Python, so they need to be explicitly checked.
-    allowed_types = OVERRIDE_FIELDS[field]
-    if ((not isinstance(value, allowed_types)) or (isinstance(value, bool) and (bool not in allowed_types))):
-        raise ValueError(f"Override '{override}' has a value of the wrong type for field '{field}', found '{type(value).__name__}'.")
 
     return field, value

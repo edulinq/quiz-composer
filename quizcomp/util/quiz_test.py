@@ -1,10 +1,8 @@
-import inspect
 import os
 import typing
 
 import edq.util.time
 
-import quizcomp.model.base
 import quizcomp.model.quiz
 import quizcomp.testing.base
 import quizcomp.util.quiz
@@ -90,38 +88,17 @@ class QuizUtilTest(quizcomp.testing.base.BaseTest):
             ),
 
             (
-                'Error - Unknown Field',
-                ['quiz.not_a_field=value'],
+                'Error - Empty Field',
+                ['quiz.=value'],
                 {},
-                'unknown quiz field',
+                'does not start with',
             ),
 
             (
-                'Error - Unmodifiable Field',
-                ['quiz.children=[]'],
+                'Error - Skipped Field',
+                ['quiz.base_dir=/tmp'],
                 {},
-                'unknown quiz field',
-            ),
-
-            (
-                'Error - Wrong Type Bool',
-                ['quiz.practice=maybe'],
-                {},
-                'wrong type',
-            ),
-
-            (
-                'Error - Wrong Type Int From Bool',
-                ['quiz.allowed_attempts=true'],
-                {},
-                'wrong type',
-            ),
-
-            (
-                'Error - Wrong Type Dict',
-                ['quiz.attributes=true'],
-                {},
-                'wrong type',
+                'cannot set skipped field',
             ),
 
             (
@@ -161,14 +138,6 @@ class QuizUtilTest(quizcomp.testing.base.BaseTest):
 
                 for (name, expected_value) in expected.items():
                     self.assertEqual(expected_value, getattr(actual, name), f"Attribute '{name}'.")
-
-    def test_override_fields_are_quiz_fields(self) -> None:
-        """ Test that every overridable field is a real field of a quiz (so the table cannot drift from the model). """
-
-        quiz_fields = set(inspect.signature(quizcomp.model.quiz.Quiz.__init__).parameters)
-        base_fields = set(inspect.signature(quizcomp.model.base.CoreType.__init__).parameters)
-
-        self.assertEqual(set(), set(quizcomp.util.quiz.OVERRIDE_FIELDS) - quiz_fields - base_fields)
 
     def test_apply_overrides_no_mutation(self) -> None:
         """ Test that applying overrides does not modify the original quiz. """

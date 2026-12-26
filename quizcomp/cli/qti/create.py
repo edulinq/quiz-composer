@@ -9,7 +9,6 @@ import sys
 import quizcomp.cli.parser
 import quizcomp.converter.qti
 import quizcomp.model.quiz
-import quizcomp.util.quiz
 
 def run_cli(args: argparse.Namespace) -> int:
     """ Run the CLI. """
@@ -21,7 +20,6 @@ def run_cli(args: argparse.Namespace) -> int:
         raise ValueError(f"Provided path '{args.path}' is not a file.")
 
     quiz = quizcomp.model.quiz.Quiz.from_path(args.path)
-    quiz = quizcomp.util.quiz.apply_overrides(quiz, args.overrides)
 
     out_path = quizcomp.cli.parser.resolve_out_arg(args.out, f'{quiz.get_name()}.qti.zip')  # pylint: disable=no-member
 
@@ -43,8 +41,6 @@ def _get_parser() -> argparse.ArgumentParser:
     parser.add_argument('--canvas', dest = 'canvas',
         action = 'store_true', default = False,
         help = 'Create the QTI with Canvas-specific tweaks (default: %(default)s).')
-
-    quizcomp.cli.parser.add_override_arg(parser)
 
     quizcomp.cli.parser.add_out_arg(parser, '<name>.qti.zip')
 

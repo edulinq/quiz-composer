@@ -13,7 +13,6 @@ import quizcomp.converter.tex
 import quizcomp.external.latex
 import quizcomp.model.question
 import quizcomp.model.quiz
-import quizcomp.util.quiz
 
 _logger = logging.getLogger(__name__)
 
@@ -32,12 +31,10 @@ def make_with_args(
 
     return make_with_path(args.path, base_out_dir = args.out_dir, seed = args.seed, num_variants = args.variants,
             skip_key = args.skip_key, skip_tex = args.skip_tex, skip_pdf = args.skip_pdf,
-            overrides = args.overrides,
             **kwargs)
 
 def make_with_path(
         quiz_path: str,
-        overrides: typing.Union[typing.Sequence[str], None] = None,
         **kwargs: typing.Any,
         ) -> typing.Tuple[quizcomp.model.quiz.Quiz, typing.List[quizcomp.model.quiz.Variant], typing.Dict[str, typing.Any]]:
     """ Make a PDF given the path to a quiz JSON. """
@@ -49,7 +46,6 @@ def make_with_path(
         raise ValueError(f"Provided path '{quiz_path}' is not a file.")
 
     quiz = quizcomp.model.quiz.Quiz.from_path(quiz_path)
-    quiz = quizcomp.util.quiz.apply_overrides(quiz, overrides)
     return make(quiz, quiz_path = quiz_path, **kwargs)
 
 def make_from_question_with_args(

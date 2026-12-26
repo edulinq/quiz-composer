@@ -15,7 +15,6 @@ import quizcomp.cli.parser
 import quizcomp.converter.convert
 import quizcomp.model.constants
 import quizcomp.model.quiz
-import quizcomp.util.quiz
 
 def run_cli(args: argparse.Namespace) -> int:
     """ Run the CLI. """
@@ -38,7 +37,6 @@ def run_cli(args: argparse.Namespace) -> int:
     print(f"Parsing quiz: '{args.path}'.")
 
     quiz = quizcomp.model.quiz.Quiz.from_path(args.path)
-    quiz = quizcomp.util.quiz.apply_overrides(quiz, args.overrides)
     variant = quiz.create_variant(all_questions = args.all_questions, seed = seed)  # pylint: disable=no-member
 
     for quiz_format in args.formats:
@@ -80,8 +78,6 @@ def _get_parser() -> argparse.ArgumentParser:
     parser.add_argument('--seed', dest = 'seed',
         action = 'store', type = int, default = None,
         help = 'The random seed to use (defaults to a random seed).')
-
-    quizcomp.cli.parser.add_override_arg(parser)
 
     return parser
 
