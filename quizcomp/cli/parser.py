@@ -20,6 +20,7 @@ def get_parser(description: str,
         include_net: bool = False,
         include_katex: bool = False,
         include_latex: bool = False,
+        include_overrides: bool = False,
         ) -> argparse.ArgumentParser:
     """
     Get an argument parser specialized for the Quiz Composer.
@@ -41,6 +42,11 @@ def get_parser(description: str,
 
     if (include_latex):
         parser.register_callbacks('latex', quizcomp.external.latex.set_cli_args, quizcomp.external.latex.init_from_args)
+
+    if (include_overrides):
+        parser.add_argument('--override', dest = 'overrides',
+            action = 'append', type = str, default = None,
+            help = 'Override a top-level quiz field using quiz.<field>=<value> (may be repeated, values may be JSON).')
 
     return typing.cast(argparse.ArgumentParser, parser)
 

@@ -11,6 +11,7 @@ import quizcomp.cli.parser
 import quizcomp.converter.convert
 import quizcomp.model.constants
 import quizcomp.model.quiz
+import quizcomp.util.quiz
 
 def run_cli(args: argparse.Namespace) -> int:
     """ Run the CLI. """
@@ -26,6 +27,7 @@ def run_cli(args: argparse.Namespace) -> int:
         seed = random.randint(0, 2**64)
 
     quiz = quizcomp.model.quiz.Quiz.from_path(args.path)
+    quiz = quizcomp.util.quiz.apply_overrides(quiz, args.overrides)
     if (args.no_shuffle):
         quiz.attributes['shuffle_answers'] = False  # pylint: disable=no-member
 
@@ -49,6 +51,7 @@ def _get_parser() -> argparse.ArgumentParser:
 
     parser = quizcomp.cli.parser.get_parser(__doc__.strip(),
         include_katex = True,
+        include_overrides = True,
     )
 
     parser.add_argument('path', metavar = 'PATH',
