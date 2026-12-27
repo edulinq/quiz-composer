@@ -25,7 +25,7 @@ def run_cli(args: argparse.Namespace) -> int:
     content = quizcomp.converter.convert.convert_question(
         question,
         format = quizcomp.model.constants.Format(args.format),
-        constructor_args = {'answer_key': args.answer_key},
+        constructor_args = {'answer_key': args.answer_key, 'template_dir': args.template_dir},
     )
 
     print(content)
@@ -42,6 +42,7 @@ def _get_parser() -> argparse.ArgumentParser:
 
     parser = quizcomp.cli.parser.get_parser(__doc__.strip(),
         include_katex = True,
+        include_template_dir = True,
     )
 
     parser.add_argument('path', metavar = 'PATH',
