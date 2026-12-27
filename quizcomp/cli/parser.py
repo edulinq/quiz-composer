@@ -84,7 +84,7 @@ def add_template_dir_arg(parser: argparse.ArgumentParser) -> None:
 
     parser.add_argument('--template-dir', dest = 'template_dir',
         action = 'store', type = str, default = None,
-        help = 'Load templates from this dir instead of using the builtin templates (default: %(default)s).')
+        help = 'Load templates from this dir instead of using the builtin templates.')
 
 def resolve_out_arg(raw_path: str, default_filename: str) -> str:
     """
