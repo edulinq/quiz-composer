@@ -44,7 +44,7 @@ Repository = "https://github.com/edulinq/quiz-composer"
 include-package-data = true
 
 [tool.setuptools.package-data]
-"*" = ["*.template"]
+"*" = ["*.template", "*.css"]
 
 [tool.setuptools.packages.find]
 where = ["."]

@@ -1,7 +1,7 @@
 {% extends "questions/base.template" %}
 
 {% block field_ids %}
-    {% for row in this.answers.get_tabular_options() if (row.left is not none) %}
+    {% for row in this.answers.get_tabular_options(this) if (row.left is not none) %}
         {% set id = loop.index %}
         {% if not loop.last %}
             {% set id = id ~ ',' %}
@@ -11,7 +11,7 @@
 {% endblock %}
 
 {% block body %}
-    {% for outter_row in this.answers.get_tabular_options() if (outter_row.left is not none) %}
+    {% for outter_row in this.answers.get_tabular_options(this) if (outter_row.left is not none) %}
         <response_lid ident="response_{{ loop.index }}">
             <material>
                 {% if canvas %}
@@ -21,7 +21,7 @@
                 {% endif %}
             </material>
             <render_choice>
-            {% for inner_row in this.answers.get_tabular_options() %}
+            {% for inner_row in this.answers.get_tabular_options(this) %}
                 <response_label ident="{{ inner_row.right_marker.to_text() }}">
                     <material>
                         {% if canvas %}
@@ -42,7 +42,7 @@
         <outcomes>
             <decvar maxvalue="100" minvalue="0" varname="SCORE" vartype="Decimal"/>
         </outcomes>
-        {% for row in this.answers.get_tabular_options() if (row.left is not none) %}
+        {% for row in this.answers.get_tabular_options(this) if (row.left is not none) %}
             <respcondition>
                 <conditionvar>
                     <varequal respident="response_{{ loop.index }}">{{ row.correct_marker.to_text() }}</varequal>

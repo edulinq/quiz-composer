@@ -14,9 +14,6 @@ import quizcomp.model.quiz
 
 _logger = logging.getLogger(__name__)
 
-THIS_DIR: str = os.path.abspath(os.path.dirname(os.path.realpath(__file__)))
-DEFAULT_TEMPLATE_DIR: str = os.path.join(THIS_DIR, '..', 'data', 'templates', 'edq-qti')
-
 TEMPLATE_FILENAME_ASSESSMENT_META: str = 'qti_assessment_meta.template'
 TEMPLATE_FILENAME_MANIFEST: str = 'qti_imsmanifest.template'
 
@@ -50,9 +47,8 @@ class QTITemplateConverter(quizcomp.converter.template.TemplateConverter):
 
     def __init__(self,
             out_path: typing.Union[str, None] = None,
-            template_dir: str = DEFAULT_TEMPLATE_DIR,
             **kwargs: typing.Any) -> None:
-        super().__init__(quizcomp.model.constants.Format.HTML, template_dir,
+        super().__init__(quizcomp.model.constants.Format.HTML, 'edq-qti',
                 jinja_filters = {
                     'to_xml': _to_xml,
                 },

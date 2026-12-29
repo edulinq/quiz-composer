@@ -9,6 +9,7 @@ import edq.util.dirent
 import edq.util.json
 import edq.util.time
 
+import quizcomp.cli.parser
 import quizcomp.converter.tex
 import quizcomp.external.latex
 import quizcomp.model.question
@@ -31,6 +32,7 @@ def make_with_args(
 
     return make_with_path(args.path, base_out_dir = args.out_dir, seed = args.seed, num_variants = args.variants,
             skip_key = args.skip_key, skip_tex = args.skip_tex, skip_pdf = args.skip_pdf,
+            template_dir = args.template_dir,
             **kwargs)
 
 def make_with_path(
@@ -62,6 +64,7 @@ def make_from_question_with_args(
     return make_from_question_with_path(args.path,
             base_out_dir = args.out_dir, seed = args.seed, num_variants = args.variants,
             skip_key = args.skip_key, skip_tex = args.skip_tex, skip_pdf = args.skip_pdf,
+            template_dir = args.template_dir,
             **kwargs)
 
 def make_from_question_with_path(
@@ -98,6 +101,7 @@ def make(
         skip_key: bool = False,
         skip_tex: bool = False,
         skip_pdf: bool = False,
+        template_dir: typing.Union[str, None] = None,
         **kwargs: typing.Any,
         ) -> typing.Tuple[quizcomp.model.quiz.Quiz, typing.List[quizcomp.model.quiz.Variant], typing.Dict[str, typing.Any]]:
     """ Make a PDF given a quiz. """
@@ -135,7 +139,8 @@ def make(
     variants = quiz.create_variants(count = num_variants, seed = seed)
 
     for (i, variant) in enumerate(variants):
-        variant_out_dir = make_pdf(variant, out_dir = out_dir, is_key = False, skip_tex = skip_tex, skip_pdf = skip_pdf)
+        variant_out_dir = make_pdf(variant, out_dir = out_dir, is_key = False, skip_tex = skip_tex, skip_pdf = skip_pdf,
+                template_dir = template_dir)
 
         name = variant.get_name()
 
@@ -143,7 +148,8 @@ def make(
         if (not skip_key):
             try:
                 variant.name = f"{name} -- Answer Key"
-                make_pdf(variant, out_dir = out_dir, is_key = True, skip_tex = skip_tex, skip_pdf = skip_pdf)
+                make_pdf(variant, out_dir = out_dir, is_key = True, skip_tex = skip_tex, skip_pdf = skip_pdf,
+                        template_dir = template_dir)
                 has_key = True
             except Exception:
                 _logger.warning("Failed to generate answer key for '%s'.", name)
@@ -176,6 +182,7 @@ def make_pdf(
         is_key: bool = False,
         skip_tex: bool = False,
         skip_pdf: bool = False,
+        template_dir: typing.Union[str, None] = None,
         ) -> str:
     """ Make a PDF given a quiz variant. """
 
@@ -199,6 +206,7 @@ def make_pdf(
             answer_key = is_key,
             image_base_dir = image_dir,
             cleanup_images = True,
+            template_dir = template_dir,
         )
         content = converter.convert_variant(variant)
 
@@ -239,5 +247,8 @@ def modify_parser(parser: argparse.ArgumentParser) -> argparse.ArgumentParser:
     parser.add_argument('--seed', dest = 'seed',
         action = 'store', type = int, default = None,
         help = 'The random seed to use (defaults to a random seed).')
+
+    # The template dir is required for the PDF args, so always add it (even if the caller already did).
+    quizcomp.cli.parser.add_template_dir_arg(parser)
 
     return parser

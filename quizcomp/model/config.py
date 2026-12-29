@@ -2,6 +2,8 @@ import typing
 
 import edq.util.serial
 
+import quizcomp.model.constants
+
 class Option:
     """
     This class makes it easier to access configuration values in core types for known options (attributes, hints, or style).
@@ -45,6 +47,14 @@ def get_known_option(key: str, value_type: typing.Union[str, None] = None) -> ty
             return options[key]
 
     return None
+
+OPTION_CHOICE_LABELS: Option = Option('attributes', 'choice_labels',
+        typing.cast(edq.util.serial.PODType, quizcomp.model.constants.DEFAULT_CHOICE_BASE_LABELS))
+"""
+The base labels used to label choices (and unnamed children).
+
+Defaults to "A" through "Z".
+"""
 
 OPTION_CUSTOM_HEADER: Option = Option('attributes', 'custom_header', None)
 """

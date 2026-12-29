@@ -8,7 +8,7 @@ Match each item on the left with a letter from the right.
 {% block body %}
 | Left | Right |
 |------|-------|
-{% for row in this.answers.get_tabular_options() %}
+{% for row in this.answers.get_tabular_options(this) %}
 {% if (row.left is not none) %}
 | {{ row.left.text.to_md() }} | {{ row.right_marker.to_md() }}. {{ row.right.text.to_md() }} |
 {% else %}
@@ -16,7 +16,7 @@ Match each item on the left with a letter from the right.
 {% endif %}
 {% endfor %}
 
-{% for row in this.answers.get_tabular_options() if (row.left is not none) %}
+{% for row in this.answers.get_tabular_options(this) if (row.left is not none) %}
 {% if answer_key %}
 {{ row.left.text.to_md() }}: *{{ row.correct_marker.to_md() }}. {{ row.correct_option.text.to_md() }}*  
 {% else %}
