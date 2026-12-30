@@ -165,6 +165,9 @@ class TemplateConverter(quizcomp.converter.converter.Converter):
         for document in core_type.collect_documents():
             document.core_style = dict(style)
 
+        # Recurse into each child instead of using collect_all_documents() on this core type.
+        # A child can have its own effective style (e.g. a group that overrides the quiz style),
+        # so its documents should get the child's style, not the parent's.
         for child in core_type.children:
             self._attach_core_style(child)
 
