@@ -136,7 +136,13 @@ class TemplateConverter(quizcomp.converter.converter.Converter):
     def _convert_quiz(self, quiz: quizcomp.model.quiz.Quiz) -> str:
         """ Convert a quiz (or variant). """
 
-        self._attach_core_style(quiz)
+        # Attaching style modifies the quiz's documents, and rendering can modify their tokens.
+        # So if there is any style, work on a copy to avoid changing the original quiz.
+        # Copying is relatively expensive, so skip it when there is no style.
+        if (self._has_core_style(quiz)):
+            quiz = typing.cast(quizcomp.model.quiz.Quiz, quiz.copy())
+            self._attach_core_style(quiz)
+
         self.prepare(quiz)
 
         quiz_id = '0'
@@ -154,6 +160,18 @@ class TemplateConverter(quizcomp.converter.converter.Converter):
         output = template.render(**context)
 
         return self.finalize(quiz, output)
+
+    def _has_core_style(self, core_type: quizcomp.model.base.CoreType) -> bool:
+        """ Check if this core type or any of its descendants has style set. """
+
+        if ((len(core_type.style) > 0) or (len(core_type.style_first) > 0) or (len(core_type.style_last) > 0)):
+            return True
+
+        for child in core_type.children:
+            if (self._has_core_style(child)):
+                return True
+
+        return False
 
     def _attach_core_style(self, core_type: quizcomp.model.base.CoreType) -> None:
         """
