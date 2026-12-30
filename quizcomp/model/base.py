@@ -21,6 +21,9 @@ _logger = logging.getLogger(__name__)
 DEFAULT_AVAILABLE_POINTS: int = 0
 """ The default available points for an object. """
 
+OVERRIDES_CONTEXT_KEY: str = 'overrides'
+""" The key in SerializationContext.extra used to store deserialization overrides. """
+
 class CoreType(edq.util.serial.DictConverter):
     """
     The base class for concepts that are considered "core types" to the quiz composer.
@@ -538,6 +541,64 @@ class CoreType(edq.util.serial.DictConverter):
             edq.util.dirent.copy(source, path)
 
         return filename
+
+    @classmethod
+    def prep_init_data(cls,
+            data: typing.Dict[str, typing.Any],
+            context: typing.Union[edq.util.serial.SerializationContext, None] = None,
+            ) -> typing.Dict[str, typing.Any]:
+        if (context is None):
+            context = edq.util.serial.SerializationContext()
+
+        overrides = context.extra.get(OVERRIDES_CONTEXT_KEY, None)
+        if (overrides is not None):
+            target_overrides = overrides.get(cls.__name__.lower(), None)
+            if (target_overrides is not None):
+                for (field, value) in target_overrides.items():
+                    data[field] = value
+
+        return super().prep_init_data(data, context)
+
+    @classmethod
+    def parse_overrides(cls,
+            raw_overrides: typing.Union[typing.Sequence[str], None],
+            ) -> typing.Dict[str, typing.Dict[str, typing.Any]]:
+        """
+        Parse override strings of the form `<type>.<field>=<value>` into a dict
+        keyed by lower-case core type name (e.g., 'quiz', 'group', 'question').
+        Values are parsed as JSON when possible and otherwise treated as strings.
+        """
+
+        overrides: typing.Dict[str, typing.Dict[str, typing.Any]] = {}
+        if ((raw_overrides is None) or (len(raw_overrides) == 0)):
+            return overrides
+
+        skip_fields = cls.serialization_skip_fields
+
+        for raw_override in raw_overrides:
+            (key, separator, raw_value) = raw_override.partition('=')
+            if (len(separator) == 0):
+                raise ValueError(f"Override '{raw_override}' is not in the form '<type>.<field>=<value>'.")
+
+            (target, dot, field) = key.partition('.')
+            if ((len(dot) == 0) or (len(target) == 0) or (len(field) == 0)):
+                raise ValueError(f"Override '{raw_override}' does not start with '<type>.<field>'.")
+
+            if ((skip_fields is not None) and (field in skip_fields)):
+                raise ValueError(f"Override '{raw_override}' cannot set skipped field: '{field}'.")
+
+            try:
+                value = edq.util.json.loads(raw_value)
+            except ValueError:
+                value = raw_value
+
+            target = target.lower()
+            if (target not in overrides):
+                overrides[target] = {}
+
+            overrides[target][field] = value
+
+        return overrides
 
     def copy(self, context: typing.Union[edq.util.serial.SerializationContext, None] = None) -> 'CoreType':
         return copy.deepcopy(self)

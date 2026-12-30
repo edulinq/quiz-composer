@@ -142,9 +142,9 @@ Parsing a quiz is particularly useful in CI to ensure that all course quizzes ar
 The `--key` flag can be used to generate an answer key instead of a normal quiz.
 Not all formats support answer keys.
 
-Top-level quiz fields can be overridden (without changing the quiz file) using one or more `--override` flags:
+Quiz, group, or question fields can be overridden (without changing the quiz file) using one or more `--override` flags in the form `<type>.<field>=<value>`:
 ```
-python3 -m quizcomp.cli.parse.quiz <path to quiz JSON file> --override quiz.date=2026-07-17
+python3 -m quizcomp.cli.parse.quiz <path to quiz JSON file> --override quiz.date=2026-07-17 --override question.custom_header=Header
 ```
 Values are parsed as JSON when possible, otherwise they are treated as strings.
 
