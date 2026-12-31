@@ -8,8 +8,8 @@ import quizcomp.testing.base
 
 SIMPLE_QUIZ_PATH: str = os.path.join(quizcomp.testing.base.GOOD_QUIZZES_DIR, 'simple', 'quiz.json')
 
-class TestConverterStyle(quizcomp.testing.base.BaseTest):
-    """ Test that style on core types is passed along to the renderers. """
+class TestConverter(quizcomp.testing.base.BaseTest):
+    """ Test general things about the converter. """
 
     def test_core_style_passed_to_renderer(self) -> None:
         """ Style set on a quiz should show up in the rendered output of its documents. """
@@ -29,7 +29,6 @@ class TestConverterStyle(quizcomp.testing.base.BaseTest):
                 output = quizcomp.converter.convert.convert_variant(variant, format = format)
 
                 self.assertIn(expected, output)
-
 
     def test_removed_style_not_kept_after_conversion(self) -> None:
         """ Style removed from a variant after conversion should not show up in a later conversion. """
