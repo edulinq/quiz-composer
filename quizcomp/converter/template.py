@@ -136,6 +136,13 @@ class TemplateConverter(quizcomp.converter.converter.Converter):
     def _convert_quiz(self, quiz: quizcomp.model.quiz.Quiz) -> str:
         """ Convert a quiz (or variant). """
 
+        # Attaching style modifies the quiz's documents, and rendering can modify their tokens.
+        # So if there is any style, work on a copy to avoid changing the original quiz.
+        # Copying is relatively expensive, so skip it when there is no style.
+        if (self._has_core_style(quiz)):
+            quiz = typing.cast(quizcomp.model.quiz.Quiz, quiz.copy())
+            self._attach_core_style(quiz)
+
         self.prepare(quiz)
 
         quiz_id = '0'
@@ -153,6 +160,34 @@ class TemplateConverter(quizcomp.converter.converter.Converter):
         output = template.render(**context)
 
         return self.finalize(quiz, output)
+
+    def _has_core_style(self, core_type: quizcomp.model.base.CoreType) -> bool:
+        """ Check if this core type or any of its descendants has style set. """
+
+        if ((len(core_type.style) > 0) or (len(core_type.style_first) > 0) or (len(core_type.style_last) > 0)):
+            return True
+
+        for child in core_type.children:
+            if (self._has_core_style(child)):
+                return True
+
+        return False
+
+    def _attach_core_style(self, core_type: quizcomp.model.base.CoreType) -> None:
+        """
+        Attach the effective style of each core type to the documents it contains,
+        so that the style is passed along when the documents are rendered.
+        """
+
+        style = core_type.get_effective_style()
+        for document in core_type.collect_documents():
+            document.core_style = dict(style)
+
+        # Recurse into each child instead of using collect_all_documents() on this core type.
+        # A child can have its own effective style (e.g. a group that overrides the quiz style),
+        # so its documents should get the child's style, not the parent's.
+        for child in core_type.children:
+            self._attach_core_style(child)
 
     def _convert_children(self,
             quiz: quizcomp.model.quiz.Quiz,
@@ -250,6 +285,7 @@ class TemplateConverter(quizcomp.converter.converter.Converter):
             quizcomp.model.errors.check_type(raw_custom_header, str, "'custom_header'", context = quiz)
             text = typing.cast(str, raw_custom_header)
             custom_header = quizcomp.parser.document.ParsedDocument.parse_text(text)
+            custom_header.core_style = question.get_effective_style()
 
         context = {
             'this': question,
