@@ -1,0 +1,10 @@
+{
+    "cli": "quizcomp.cli.parse.quiz",
+    "arguments": [
+        "--override", "variant.name=A",
+        "__DATA_DIR__(../../../testdata/quizzes/good/simple/quiz.json)"
+    ],
+    "error": true
+}
+---
+builtins.ValueError: Override 'variant.name=A' has unknown target type 'variant' (allowed: group, question, quiz).

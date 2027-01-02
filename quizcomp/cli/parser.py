@@ -3,6 +3,7 @@ Customize an argument parser for the Quiz Composer.
 """
 
 import argparse
+import copy
 import os
 import typing
 
@@ -12,6 +13,7 @@ import edq.util.dirent
 import quizcomp
 import quizcomp.external.katex
 import quizcomp.external.latex
+import quizcomp.model.base
 
 CONFIG_FILENAME: str = 'edq-quiz-composer.json'
 
@@ -44,13 +46,51 @@ def get_parser(description: str,
         parser.register_callbacks('latex', quizcomp.external.latex.set_cli_args, quizcomp.external.latex.init_from_args)
 
     if (include_overrides):
-        parser.add_argument('--override', dest = 'overrides',
-            action = 'append', type = str, default = None,
-            help = ('Override a field using <type>.<field>=<value>'
-                    + ' (e.g., quiz.date=2026-07-17, group.pick_count=2, question.custom_header=Header;'
-                    + ' may be repeated, values may be JSON).'))
+        parser.register_callbacks('overrides', _set_override_cli_args, _init_overrides_from_args)
 
     return typing.cast(argparse.ArgumentParser, parser)
+
+class OverrideAction(argparse.Action):
+    """ Parse and validate repeatable `<type>.<field>=<value>` CLI override arguments into a dict. """
+
+    def __call__(self,
+            parser: argparse.ArgumentParser,
+            namespace: argparse.Namespace,
+            values: typing.Any,
+            option_string: typing.Union[str, None] = None,
+            ) -> None:
+        if (not isinstance(values, str)):
+            raise ValueError(f"Override value must be a string, found '{type(values)}'.")
+
+        overrides = getattr(namespace, self.dest, None)
+        if (overrides is None):
+            overrides = {}
+        else:
+            overrides = copy.deepcopy(overrides)
+
+        quizcomp.model.base.CoreType.add_override(overrides, values)
+        setattr(namespace, self.dest, overrides)
+
+def _set_override_cli_args(parser: argparse.ArgumentParser, extra_state: typing.Dict[str, typing.Any]) -> None:
+    """ Register the repeatable `--override` CLI argument on the parser. """
+
+    allowed_types = ', '.join(sorted(quizcomp.model.base.ALLOWED_OVERRIDE_TYPES))
+    parser.add_argument('--override', dest = 'overrides', metavar = '<TYPE>.<FIELD>=<VALUE>',
+        action = OverrideAction, type = str, default = None,
+        help = ('Override a field using <type>.<field>=<value>'
+                + f' where <type> is one of ({allowed_types})'
+                + ' and additional dots descend into nested fields'
+                + ' (e.g., quiz.date=2026-07-17, quiz.hints.inline=true, question.points=5; may be repeated).'))
+
+def _init_overrides_from_args(
+        parser: argparse.ArgumentParser,
+        args: argparse.Namespace,
+        extra_state: typing.Dict[str, typing.Any],
+        ) -> None:
+    """ Ensure `args.overrides` is always initialized to an independent dict after parsing. """
+
+    if (getattr(args, 'overrides', None) is None):
+        setattr(args, 'overrides', {})
 
 def add_out_arg(
         parser: argparse.ArgumentParser,

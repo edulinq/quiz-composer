@@ -5,6 +5,8 @@
         "--seed", "4",
         "--override", "quiz.name=Override Quiz",
         "--override", "quiz.date=2026-07-17T00:00:00+00:00",
+        "--override", "quiz.hints.inline=true",
+        "--override", "question.points=5",
         "__DATA_DIR__(../../../testdata/quizzes/good/simple/quiz.json)"
     ]
 }
@@ -35,12 +37,16 @@
                             "text": "B"
                         }
                     ],
+                    "points": 5,
                     "prompt": "Multiple Choice: Basic",
                     "question_type": "multiple_choice"
                 }
             ]
         }
     ],
+    "hints": {
+        "inline": true
+    },
     "name": "Override Quiz",
     "quiz_name": "Override Quiz"
 }

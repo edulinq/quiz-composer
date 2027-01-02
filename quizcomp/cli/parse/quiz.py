@@ -7,11 +7,8 @@ import os
 import random
 import sys
 
-import edq.util.serial
-
 import quizcomp.cli.parser
 import quizcomp.converter.convert
-import quizcomp.model.base
 import quizcomp.model.constants
 import quizcomp.model.quiz
 
@@ -28,9 +25,7 @@ def run_cli(args: argparse.Namespace) -> int:
     if (seed is None):
         seed = random.randint(0, 2**64)
 
-    overrides = quizcomp.model.base.CoreType.parse_overrides(args.overrides)
-    context = edq.util.serial.SerializationContext(extra = {quizcomp.model.base.OVERRIDES_CONTEXT_KEY: overrides})
-    quiz = quizcomp.model.quiz.Quiz.from_path(args.path, context = context)
+    quiz = quizcomp.model.quiz.Quiz.from_path_with_overrides(args.path, overrides = args.overrides)
     if (args.no_shuffle):
         quiz.attributes['shuffle_answers'] = False  # pylint: disable=no-member
 

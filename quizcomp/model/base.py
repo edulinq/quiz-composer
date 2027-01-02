@@ -21,8 +21,27 @@ _logger = logging.getLogger(__name__)
 DEFAULT_AVAILABLE_POINTS: int = 0
 """ The default available points for an object. """
 
-OVERRIDES_CONTEXT_KEY: str = 'overrides'
+ALLOWED_OVERRIDE_TYPES: typing.Set[str] = {
+    'group',
+    'question',
+    'quiz',
+}
+""" The core type names (lowercased) that may be targeted by CLI overrides. """
+
+DISALLOWED_OVERRIDE_FIELDS: typing.Set[str] = {
+    'children',
+    'groups',
+    'questions',
+}
+""" Structural child-collection fields that cannot be overridden via scalar CLI overrides. """
+
+_OVERRIDES_CONTEXT_KEY: str = 'overrides'
 """ The key in SerializationContext.extra used to store deserialization overrides. """
+
+_INT_OVERRIDE_PATTERN: re.Pattern = re.compile(r'^-?(0|[1-9]\d*)$')
+_FLOAT_OVERRIDE_PATTERN: re.Pattern = re.compile(r'^-?(0|[1-9]\d*)\.\d+$')
+
+CoreTypeClass = typing.TypeVar('CoreTypeClass', bound = 'CoreType')
 
 class CoreType(edq.util.serial.DictConverter):
     """
@@ -543,62 +562,192 @@ class CoreType(edq.util.serial.DictConverter):
         return filename
 
     @classmethod
-    def prep_init_data(cls,
-            data: typing.Dict[str, typing.Any],
+    def from_dict(cls: typing.Type[CoreTypeClass],
+            data: typing.Dict[str, edq.util.serial.PODType],
             context: typing.Union[edq.util.serial.SerializationContext, None] = None,
-            ) -> typing.Dict[str, typing.Any]:
+            ) -> CoreTypeClass:
+        if (context is not None):
+            overrides = context.extra.get(_OVERRIDES_CONTEXT_KEY, None)
+            if (overrides is not None):
+                target_overrides = overrides.get(cls.__name__.lower(), None)
+                if (target_overrides is not None):
+                    _merge_override_dict(data, target_overrides)
+
+        return super().from_dict(data, context)
+
+    @classmethod
+    def from_path_with_overrides(cls: typing.Type[CoreTypeClass],
+            path: str,
+            overrides: typing.Union[typing.Dict[str, typing.Dict[str, typing.Any]], typing.Sequence[str], None] = None,
+            context: typing.Union[edq.util.serial.SerializationContext, None] = None,
+            ) -> CoreTypeClass:
+        """
+        Load a core type from a JSON file path while applying field overrides during deserialization.
+        Overrides may be provided as a pre-parsed override dict or a sequence of `<type>.<field>=<value>` strings.
+        """
+
+        if ((overrides is None) or (len(overrides) == 0)):
+            return cls.from_path(path, context = context)
+
+        if (isinstance(overrides, dict)):
+            parsed_overrides = cls._validate_override_dict(overrides)
+        else:
+            parsed_overrides = cls.parse_overrides(overrides)
+
         if (context is None):
             context = edq.util.serial.SerializationContext()
+        else:
+            context = context.copy()
 
-        overrides = context.extra.get(OVERRIDES_CONTEXT_KEY, None)
-        if (overrides is not None):
-            target_overrides = overrides.get(cls.__name__.lower(), None)
-            if (target_overrides is not None):
-                for (field, value) in target_overrides.items():
-                    data[field] = value
+        context.extra[_OVERRIDES_CONTEXT_KEY] = parsed_overrides
 
-        return super().prep_init_data(data, context)
+        return cls.from_path(path, context = context)
+
+    @classmethod
+    def add_override(cls,
+            overrides: typing.Dict[str, typing.Dict[str, typing.Any]],
+            raw_override: str,
+            ) -> None:
+        """
+        Validate a single `<type>.<field>[.<subkey>...]=<value>` override string and merge it into `overrides`.
+        """
+
+        (raw_key, separator, raw_value) = raw_override.partition('=')
+        if (len(separator) == 0):
+            raise ValueError(f"Override '{raw_override}' is not in the form '<type>.<field>=<value>'.")
+
+        parts = [part.strip() for part in raw_key.split('.')]
+        if ((len(parts) < 2) or ('' in parts)):
+            raise ValueError(f"Override '{raw_override}' must specify '<type>.<field>' with non-empty parts.")
+
+        target = parts[0].lower()
+        cls._validate_override_target_and_field(target, parts[1], label = f"Override '{raw_override}'")
+
+        current: typing.Dict[str, typing.Any] = overrides.setdefault(target, {})
+        for part in parts[1:-1]:
+            existing = current.get(part, None)
+            if (existing is None):
+                existing = {}
+                current[part] = existing
+            elif (not isinstance(existing, dict)):
+                raise ValueError(f"Override '{raw_override}' conflicts with non-nested field '{part}'.")
+
+            current = existing
+
+        last_part = parts[-1]
+        if (isinstance(current.get(last_part, None), dict)):
+            raise ValueError(f"Override '{raw_override}' conflicts with nested field '{last_part}'.")
+
+        current[last_part] = _parse_override_value(raw_value)
+
+    @classmethod
+    def _validate_override_target_and_field(cls, target: str, top_field: str, label: str = 'Override') -> None:
+        """ Validate the target core type name and top-level field name for an override. """
+
+        if (target not in ALLOWED_OVERRIDE_TYPES):
+            allowed = ', '.join(sorted(ALLOWED_OVERRIDE_TYPES))
+            raise ValueError(f"{label} has unknown target type '{target}' (allowed: {allowed}).")
+
+        skip_fields = cls.serialization_skip_fields or set()
+        if ((top_field in skip_fields) or (top_field in DISALLOWED_OVERRIDE_FIELDS)):
+            raise ValueError(f"{label} cannot set disallowed field: '{top_field}'.")
+
+    @classmethod
+    def _validate_override_dict(cls,
+            overrides: typing.Dict[str, typing.Dict[str, typing.Any]],
+            ) -> typing.Dict[str, typing.Dict[str, typing.Any]]:
+        """ Validate and normalize a pre-parsed override dictionary. """
+
+        normalized: typing.Dict[str, typing.Dict[str, typing.Any]] = {}
+        for (raw_target, fields) in overrides.items():
+            if (not isinstance(fields, dict)):
+                raise ValueError(f"Overrides for target '{raw_target}' must be a dict, found '{type(fields)}'.")
+
+            target = raw_target.lower()
+            target_dict = normalized.setdefault(target, {})
+            for (top_field, value) in fields.items():
+                cls._validate_override_target_and_field(target, top_field)
+                target_dict[top_field] = copy.deepcopy(value)
+
+        return normalized
 
     @classmethod
     def parse_overrides(cls,
             raw_overrides: typing.Union[typing.Sequence[str], None],
             ) -> typing.Dict[str, typing.Dict[str, typing.Any]]:
         """
-        Parse override strings of the form `<type>.<field>=<value>` into a dict
-        keyed by lower-case core type name (e.g., 'quiz', 'group', 'question').
-        Values are parsed as JSON when possible and otherwise treated as strings.
+        Parse a sequence of `<type>.<field>[.<subkey>...]=<value>` strings into a nested override dict.
         """
 
         overrides: typing.Dict[str, typing.Dict[str, typing.Any]] = {}
         if ((raw_overrides is None) or (len(raw_overrides) == 0)):
             return overrides
 
-        skip_fields = cls.serialization_skip_fields
-
         for raw_override in raw_overrides:
-            (key, separator, raw_value) = raw_override.partition('=')
-            if (len(separator) == 0):
-                raise ValueError(f"Override '{raw_override}' is not in the form '<type>.<field>=<value>'.")
-
-            (target, dot, field) = key.partition('.')
-            if ((len(dot) == 0) or (len(target) == 0) or (len(field) == 0)):
-                raise ValueError(f"Override '{raw_override}' does not start with '<type>.<field>'.")
-
-            if ((skip_fields is not None) and (field in skip_fields)):
-                raise ValueError(f"Override '{raw_override}' cannot set skipped field: '{field}'.")
-
-            try:
-                value = edq.util.json.loads(raw_value)
-            except ValueError:
-                value = raw_value
-
-            target = target.lower()
-            if (target not in overrides):
-                overrides[target] = {}
-
-            overrides[target][field] = value
+            cls.add_override(overrides, raw_override)
 
         return overrides
 
     def copy(self, context: typing.Union[edq.util.serial.SerializationContext, None] = None) -> 'CoreType':
         return copy.deepcopy(self)
+
+def _parse_override_value(raw_value: str) -> edq.util.serial.PODType:
+    """
+    Parse a raw CLI override value string into a scalar POD value.
+    Supports booleans ('true'/'false'), canonical ints and floats, and strings.
+    """
+
+    lower_value = raw_value.lower()
+    if (lower_value == 'true'):
+        return True
+
+    if (lower_value == 'false'):
+        return False
+
+    if (_INT_OVERRIDE_PATTERN.match(raw_value) is not None):
+        return int(raw_value)
+
+    if (_FLOAT_OVERRIDE_PATTERN.match(raw_value) is not None):
+        return float(raw_value)
+
+    return raw_value
+
+def _merge_override_dict(
+        data: typing.Dict[str, typing.Any],
+        overrides: typing.Dict[str, typing.Any],
+        ) -> None:
+    """ Recursively merge parsed overrides into a raw deserialization dict in-place. """
+
+    # Clear alternate source fields when overriding description/prompt paths, and prevent
+    # top-level attribute aliases in JSON from clobbering nested `attributes.*` overrides.
+    if ('description_path' in overrides):
+        data.pop('description', None)
+
+    if ('prompt_path' in overrides):
+        data.pop('prompt', None)
+
+    if (isinstance(overrides.get('attributes', None), dict)):
+        for attr_key in overrides['attributes']:
+            data.pop(attr_key, None)
+
+    for (key, value) in overrides.items():
+        existing = data.get(key, None)
+
+        if (isinstance(value, dict)):
+            if ((existing is not None) and (not isinstance(existing, dict))):
+                raise quizcomp.model.errors.QuizValidationError(
+                        f"Cannot apply nested override to non-dict field '{key}'.")
+
+            if (isinstance(existing, dict)):
+                _merge_override_dict(existing, value)
+            else:
+                data[key] = copy.deepcopy(value)
+        else:
+            if (isinstance(existing, dict)):
+                raise quizcomp.model.errors.QuizValidationError(
+                        f"Cannot overwrite dict field '{key}' with a scalar override.")
+
+            if (isinstance(data.get('attributes', None), dict)):
+                data['attributes'].pop(key, None)
+
+            data[key] = value
