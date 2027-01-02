@@ -1,6 +1,7 @@
 import argparse
 import typing
 
+import edq.util.json
 import markdown_it
 import mdformat_tables  # type: ignore[import-untyped] # pylint: disable=unused-import
 import mdformat.plugins
@@ -27,10 +28,8 @@ def placeholder(node: mdformat.renderer.RenderTreeNode, md_context: mdformat.ren
     return f"<placeholder>{node.content}</placeholder>"
 
 def container_block(node: mdformat.renderer.RenderTreeNode, md_context: mdformat.renderer.RenderContext) -> str:
-    """ Render a container block. """
+    """ Render a container block, preserving any style applied to it. """
 
-    # We can ignore blocks when outputting markdown (since it is non-standard).
-    # Just render the child node (there should only be one).
     if ((node.children is None) or (len(node.children) == 0)):
         return ''
 
@@ -38,7 +37,26 @@ def container_block(node: mdformat.renderer.RenderTreeNode, md_context: mdformat
     for child in node.children:
         parts.append(child.render(md_context))
 
-    return "\n\n".join(parts)
+    content = "\n\n".join(parts)
+
+    style: typing.Dict[str, typing.Any] = node.meta.get(quizcomp.parser.common.TOKEN_META_KEY_STYLE, {})
+    is_root = node.meta.get(quizcomp.parser.common.TOKEN_META_KEY_ROOT, False)
+
+    # Blocks without style can be omitted, since blocks are non-standard markdown.
+    if (len(style) == 0):
+        return content
+
+    style_content = edq.util.json.dumps(style, indent = 4, sort_keys = True)
+    content = "<style>\n" + style_content + "\n</style>\n\n" + content
+
+    # The root block covers the whole document.
+    if (is_root):
+        return content
+
+    # Keep blocks that have their own style so that the style stays limited to that block.
+    # Use the original markers, which already ensure that outer blocks have more colons than inner blocks.
+    fence = node.markup
+    return fence + "block\n\n" + content + "\n\n" + fence
 
 class QuizComposerMDformatExtension(mdformat.plugins.ParserExtensionInterface):
     """ A plugin for out Markdown extensions. """
