@@ -42,18 +42,20 @@ def container_block(node: mdformat.renderer.RenderTreeNode, md_context: mdformat
     style: typing.Dict[str, typing.Any] = node.meta.get(quizcomp.parser.common.TOKEN_META_KEY_STYLE, {})
     is_root = node.meta.get(quizcomp.parser.common.TOKEN_META_KEY_ROOT, False)
 
-    # Blocks without style can be omitted, since blocks are non-standard markdown.
+    # If this block has no style, output only its content.
+    # The block markers are non-standard markdown, so there is no need to keep them.
     if (len(style) == 0):
         return content
 
     style_content = edq.util.json.dumps(style, indent = 4, sort_keys = True)
     content = "<style>\n" + style_content + "\n</style>\n\n" + content
 
-    # The root block covers the whole document.
+    # The root block covers the whole document, so it does not need block markers.
+    # Its style is placed at the top of the document.
     if (is_root):
         return content
 
-    # Keep blocks that have their own style so that the style stays limited to that block.
+    # Otherwise, wrap the content in block markers so the style only applies to this block.
     # Use the original markers, which already ensure that outer blocks have more colons than inner blocks.
     fence = node.markup
     return fence + "block\n\n" + content + "\n\n" + fence

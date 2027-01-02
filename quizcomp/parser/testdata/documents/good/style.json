@@ -316,7 +316,101 @@
         "name": "Nested Styled Blocks in Markdown",
         "text": ":::::block\n<style>{\"font-size\": 20}</style>\n\nOuter\n\n::::block\n\nMiddle\n\n:::block\n<style>{\"font-size\": null}</style>\n\nInner\n:::\n::::\n:::::\n\nAfter",
         "formats": {
-            "md": ":::::block\n\n<style>\n{\n    \"font-size\": 20\n}\n</style>\n\nOuter\n\nMiddle\n\n:::block\n\n<style>\n{\n    \"font-size\": null\n}\n</style>\n\nInner\n\n:::\n\n:::::\n\nAfter"
+            "md": ":::::block\n\n<style>\n{\n    \"font-size\": 20\n}\n</style>\n\nOuter\n\nMiddle\n\n:::block\n\n<style>\n{\n    \"font-size\": null\n}\n</style>\n\nInner\n\n:::\n\n:::::\n\nAfter",
+            "html": "<div class=\"qg-root-block qg-block\">\n<div class=\"qg-block\" style=\"font-size: 20.00pt\">\n<p>Outer</p>\n<div class=\"qg-block\">\n<p>Middle</p>\n<div class=\"qg-block\">\n<p>Inner</p>\n</div>\n</div>\n</div>\n<p>After</p>\n</div>",
+            "tex": "\\begingroup\\fontsize{20.00pt}{24.00pt}\\selectfont\n\nOuter\n\nMiddle\n\nInner\n\n\\endgroup\n\nAfter",
+            "text": "Outer Middle Inner After",
+            "json": [
+                {
+                    "attributes": {
+                        "qg_root": true
+                    },
+                    "children": [
+                        {
+                            "attributes": {
+                                "qg_style": {
+                                    "font-size": 20
+                                }
+                            },
+                            "children": [
+                                {
+                                    "children": [
+                                        {
+                                            "children": [
+                                                {
+                                                    "text": "Outer",
+                                                    "type": "text"
+                                                }
+                                            ],
+                                            "type": "inline"
+                                        }
+                                    ],
+                                    "type": "paragraph"
+                                },
+                                {
+                                    "children": [
+                                        {
+                                            "children": [
+                                                {
+                                                    "children": [
+                                                        {
+                                                            "text": "Middle",
+                                                            "type": "text"
+                                                        }
+                                                    ],
+                                                    "type": "inline"
+                                                }
+                                            ],
+                                            "type": "paragraph"
+                                        },
+                                        {
+                                            "attributes": {
+                                                "qg_style": {
+                                                    "font-size": null
+                                                }
+                                            },
+                                            "children": [
+                                                {
+                                                    "children": [
+                                                        {
+                                                            "children": [
+                                                                {
+                                                                    "text": "Inner",
+                                                                    "type": "text"
+                                                                }
+                                                            ],
+                                                            "type": "inline"
+                                                        }
+                                                    ],
+                                                    "type": "paragraph"
+                                                }
+                                            ],
+                                            "type": "container_block"
+                                        }
+                                    ],
+                                    "type": "container_block"
+                                }
+                            ],
+                            "type": "container_block"
+                        },
+                        {
+                            "children": [
+                                {
+                                    "children": [
+                                        {
+                                            "text": "After",
+                                            "type": "text"
+                                        }
+                                    ],
+                                    "type": "inline"
+                                }
+                            ],
+                            "type": "paragraph"
+                        }
+                    ],
+                    "type": "container_block"
+                }
+            ]
         }
     },
 
@@ -324,7 +418,87 @@
         "name": "Styled Block in List Markdown",
         "text": "- item\n\n  :::block\n  <style>{\"text-align\": \"center\"}</style>\n\n  List content\n  :::\n- next",
         "formats": {
-            "md": "- item\n\n  :::block\n\n  <style>\n  {\n      \"text-align\": \"center\"\n  }\n  </style>\n\n  List content\n\n  :::\n\n- next"
+            "md": "- item\n\n  :::block\n\n  <style>\n  {\n      \"text-align\": \"center\"\n  }\n  </style>\n\n  List content\n\n  :::\n\n- next",
+            "html": "<div class=\"qg-root-block qg-block\">\n<ul>\n<li>\n<p>item</p>\n<div class=\"qg-block\" style=\"text-align: center\">\n<p>List content</p>\n</div>\n</li>\n<li>\n<p>next</p>\n</li>\n</ul>\n</div>",
+            "tex": "\\begin{itemize}\n    \\item itemList content\n    \\item next\n\\end{itemize}",
+            "text": "",
+            "json": [
+                {
+                    "attributes": {
+                        "qg_root": true
+                    },
+                    "children": [
+                        {
+                            "children": [
+                                {
+                                    "children": [
+                                        {
+                                            "children": [
+                                                {
+                                                    "children": [
+                                                        {
+                                                            "text": "item",
+                                                            "type": "text"
+                                                        }
+                                                    ],
+                                                    "type": "inline"
+                                                }
+                                            ],
+                                            "type": "paragraph"
+                                        },
+                                        {
+                                            "attributes": {
+                                                "qg_style": {
+                                                    "text-align": "center"
+                                                }
+                                            },
+                                            "children": [
+                                                {
+                                                    "children": [
+                                                        {
+                                                            "children": [
+                                                                {
+                                                                    "text": "List content",
+                                                                    "type": "text"
+                                                                }
+                                                            ],
+                                                            "type": "inline"
+                                                        }
+                                                    ],
+                                                    "type": "paragraph"
+                                                }
+                                            ],
+                                            "type": "container_block"
+                                        }
+                                    ],
+                                    "type": "list_item"
+                                },
+                                {
+                                    "children": [
+                                        {
+                                            "children": [
+                                                {
+                                                    "children": [
+                                                        {
+                                                            "text": "next",
+                                                            "type": "text"
+                                                        }
+                                                    ],
+                                                    "type": "inline"
+                                                }
+                                            ],
+                                            "type": "paragraph"
+                                        }
+                                    ],
+                                    "type": "list_item"
+                                }
+                            ],
+                            "type": "bullet_list"
+                        }
+                    ],
+                    "type": "container_block"
+                }
+            ]
         }
     }
 
