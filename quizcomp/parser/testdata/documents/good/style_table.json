@@ -3,7 +3,7 @@
         "name": "No Head Rule",
         "text": "<style>{\"table-head-rule\": false}</style>\n| 1 | 2 | 3 |\n|---|---|---|\n| a | b | c |",
         "formats": {
-            "md": "| 1   | 2   | 3   |\n| --- | --- | --- |\n| a   | b   | c   |",
+            "md": "<style>\n{\n    \"table-head-rule\": false\n}\n</style>\n\n| 1   | 2   | 3   |\n| --- | --- | --- |\n| a   | b   | c   |",
             "html": "<table style='border-collapse: collapse; border-style: hidden'><thead><tr><th style='padding-top: 0.25em; padding-bottom: 0.25em; padding-left: 0.25em; padding-right: 0.25em; font-weight: bold'>1</th><th style='padding-top: 0.25em; padding-bottom: 0.25em; padding-left: 0.25em; padding-right: 0.25em; font-weight: bold'>2</th><th style='padding-top: 0.25em; padding-bottom: 0.25em; padding-left: 0.25em; padding-right: 0.25em; font-weight: bold'>3</th></tr></thead><tbody><tr><td style='padding-top: 0.25em; padding-bottom: 0.25em; padding-left: 0.25em; padding-right: 0.25em'>a</td><td style='padding-top: 0.25em; padding-bottom: 0.25em; padding-left: 0.25em; padding-right: 0.25em'>b</td><td style='padding-top: 0.25em; padding-bottom: 0.25em; padding-left: 0.25em; padding-right: 0.25em'>c</td></tr></tbody></table>",
             "tex": "\\begingroup\n\\setlength{\\tabcolsep}{1.50em}\n\\begingroup\n\\renewcommand{\\arraystretch}{1.50}\n\\begin{tabular}{ ccc }\n\\textbf{1} & \\textbf{2} & \\textbf{3} \\\\\na & b & c \\\\\n\\end{tabular}\n\\endgroup\n\\endgroup",
             "text": "",
@@ -134,7 +134,7 @@
         "name": "No Bold Headers",
         "text": "<style>{\"table-head-bold\": false}</style>\n| 1 | 2 | 3 |\n|---|---|---|\n| a | b | c |",
         "formats": {
-            "md": "| 1   | 2   | 3   |\n| --- | --- | --- |\n| a   | b   | c   |",
+            "md": "<style>\n{\n    \"table-head-bold\": false\n}\n</style>\n\n| 1   | 2   | 3   |\n| --- | --- | --- |\n| a   | b   | c   |",
             "html": "<table style='border-collapse: collapse; border-style: hidden'><thead style='border-bottom: 1px solid black'><tr><th style='padding-top: 0.25em; padding-bottom: 0.25em; padding-left: 0.25em; padding-right: 0.25em; font-weight: normal'>1</th><th style='padding-top: 0.25em; padding-bottom: 0.25em; padding-left: 0.25em; padding-right: 0.25em; font-weight: normal'>2</th><th style='padding-top: 0.25em; padding-bottom: 0.25em; padding-left: 0.25em; padding-right: 0.25em; font-weight: normal'>3</th></tr></thead><tbody><tr><td style='padding-top: 0.25em; padding-bottom: 0.25em; padding-left: 0.25em; padding-right: 0.25em'>a</td><td style='padding-top: 0.25em; padding-bottom: 0.25em; padding-left: 0.25em; padding-right: 0.25em'>b</td><td style='padding-top: 0.25em; padding-bottom: 0.25em; padding-left: 0.25em; padding-right: 0.25em'>c</td></tr></tbody></table>",
             "tex": "\\begingroup\n\\setlength{\\tabcolsep}{1.50em}\n\\begingroup\n\\renewcommand{\\arraystretch}{1.50}\n\\begin{tabular}{ ccc }\n1 & 2 & 3 \\\\\n\\hline\na & b & c \\\\\n\\end{tabular}\n\\endgroup\n\\endgroup",
             "text": "",
@@ -265,7 +265,7 @@
         "name": "Border Cells",
         "text": "<style>{\"table-border-cells\": true}</style>\n| 1 | 2 | 3 |\n|---|---|---|\n| a | b | c |",
         "formats": {
-            "md": "| 1   | 2   | 3   |\n| --- | --- | --- |\n| a   | b   | c   |",
+            "md": "<style>\n{\n    \"table-border-cells\": true\n}\n</style>\n\n| 1   | 2   | 3   |\n| --- | --- | --- |\n| a   | b   | c   |",
             "html": "<table style='border-collapse: collapse; border-style: hidden'><thead style='border-bottom: 1px solid black'><tr><th style='padding-top: 0.25em; padding-bottom: 0.25em; padding-left: 0.25em; padding-right: 0.25em; border: 1px solid black; font-weight: bold'>1</th><th style='padding-top: 0.25em; padding-bottom: 0.25em; padding-left: 0.25em; padding-right: 0.25em; border: 1px solid black; font-weight: bold'>2</th><th style='padding-top: 0.25em; padding-bottom: 0.25em; padding-left: 0.25em; padding-right: 0.25em; border: 1px solid black; font-weight: bold'>3</th></tr></thead><tbody><tr><td style='padding-top: 0.25em; padding-bottom: 0.25em; padding-left: 0.25em; padding-right: 0.25em; border: 1px solid black'>a</td><td style='padding-top: 0.25em; padding-bottom: 0.25em; padding-left: 0.25em; padding-right: 0.25em; border: 1px solid black'>b</td><td style='padding-top: 0.25em; padding-bottom: 0.25em; padding-left: 0.25em; padding-right: 0.25em; border: 1px solid black'>c</td></tr></tbody></table>",
             "tex": "\\begingroup\n\\setlength{\\tabcolsep}{1.50em}\n\\begingroup\n\\renewcommand{\\arraystretch}{1.50}\n\\begin{tabular}{ c|c|c }\n\\textbf{1} & \\textbf{2} & \\textbf{3} \\\\\n\\hline\na & b & c \\\\\n\\end{tabular}\n\\endgroup\n\\endgroup",
             "text": "",
@@ -396,7 +396,7 @@
         "name": "Border Cells Multirow",
         "text": "<style>{\"table-border-cells\": true}</style>\n| 1 | 2 | 3 |\n|---|---|---|\n| a | b | c |\n| d | e | f |",
         "formats": {
-            "md": "| 1   | 2   | 3   |\n| --- | --- | --- |\n| a   | b   | c   |\n| d   | e   | f   |",
+            "md": "<style>\n{\n    \"table-border-cells\": true\n}\n</style>\n\n| 1   | 2   | 3   |\n| --- | --- | --- |\n| a   | b   | c   |\n| d   | e   | f   |",
             "html": "<table style='border-collapse: collapse; border-style: hidden'><thead style='border-bottom: 1px solid black'><tr><th style='padding-top: 0.25em; padding-bottom: 0.25em; padding-left: 0.25em; padding-right: 0.25em; border: 1px solid black; font-weight: bold'>1</th><th style='padding-top: 0.25em; padding-bottom: 0.25em; padding-left: 0.25em; padding-right: 0.25em; border: 1px solid black; font-weight: bold'>2</th><th style='padding-top: 0.25em; padding-bottom: 0.25em; padding-left: 0.25em; padding-right: 0.25em; border: 1px solid black; font-weight: bold'>3</th></tr></thead><tbody><tr><td style='padding-top: 0.25em; padding-bottom: 0.25em; padding-left: 0.25em; padding-right: 0.25em; border: 1px solid black'>a</td><td style='padding-top: 0.25em; padding-bottom: 0.25em; padding-left: 0.25em; padding-right: 0.25em; border: 1px solid black'>b</td><td style='padding-top: 0.25em; padding-bottom: 0.25em; padding-left: 0.25em; padding-right: 0.25em; border: 1px solid black'>c</td></tr><tr><td style='padding-top: 0.25em; padding-bottom: 0.25em; padding-left: 0.25em; padding-right: 0.25em; border: 1px solid black'>d</td><td style='padding-top: 0.25em; padding-bottom: 0.25em; padding-left: 0.25em; padding-right: 0.25em; border: 1px solid black'>e</td><td style='padding-top: 0.25em; padding-bottom: 0.25em; padding-left: 0.25em; padding-right: 0.25em; border: 1px solid black'>f</td></tr></tbody></table>",
             "tex": "\\begingroup\n\\setlength{\\tabcolsep}{1.50em}\n\\begingroup\n\\renewcommand{\\arraystretch}{1.50}\n\\begin{tabular}{ c|c|c }\n\\textbf{1} & \\textbf{2} & \\textbf{3} \\\\\n\\hline\na & b & c \\\\\n\\hline\nd & e & f \\\\\n\\end{tabular}\n\\endgroup\n\\endgroup",
             "text": "",
@@ -574,7 +574,7 @@
         "name": "Border Table",
         "text": "<style>{\"table-border-table\": true}</style>\n| 1 | 2 | 3 |\n|---|---|---|\n| a | b | c |",
         "formats": {
-            "md": "| 1   | 2   | 3   |\n| --- | --- | --- |\n| a   | b   | c   |",
+            "md": "<style>\n{\n    \"table-border-table\": true\n}\n</style>\n\n| 1   | 2   | 3   |\n| --- | --- | --- |\n| a   | b   | c   |",
             "html": "<table style='border-collapse: collapse; border: 1px solid black'><thead style='border-bottom: 1px solid black'><tr><th style='padding-top: 0.25em; padding-bottom: 0.25em; padding-left: 0.25em; padding-right: 0.25em; font-weight: bold'>1</th><th style='padding-top: 0.25em; padding-bottom: 0.25em; padding-left: 0.25em; padding-right: 0.25em; font-weight: bold'>2</th><th style='padding-top: 0.25em; padding-bottom: 0.25em; padding-left: 0.25em; padding-right: 0.25em; font-weight: bold'>3</th></tr></thead><tbody><tr><td style='padding-top: 0.25em; padding-bottom: 0.25em; padding-left: 0.25em; padding-right: 0.25em'>a</td><td style='padding-top: 0.25em; padding-bottom: 0.25em; padding-left: 0.25em; padding-right: 0.25em'>b</td><td style='padding-top: 0.25em; padding-bottom: 0.25em; padding-left: 0.25em; padding-right: 0.25em'>c</td></tr></tbody></table>",
             "tex": "\\begingroup\n\\setlength{\\tabcolsep}{1.50em}\n\\begingroup\n\\renewcommand{\\arraystretch}{1.50}\n\\begin{tabular}{ |ccc| }\n\\hline\n\\textbf{1} & \\textbf{2} & \\textbf{3} \\\\\n\\hline\na & b & c \\\\\n\\hline\n\\end{tabular}\n\\endgroup\n\\endgroup",
             "text": "",
@@ -705,7 +705,7 @@
         "name": "Full Border",
         "text": "<style>{\"table-border-cells\": true, \"table-border-table\": true}</style>\n| 1 | 2 | 3 |\n|---|---|---|\n| a | b | c |",
         "formats": {
-            "md": "| 1   | 2   | 3   |\n| --- | --- | --- |\n| a   | b   | c   |",
+            "md": "<style>\n{\n    \"table-border-cells\": true,\n    \"table-border-table\": true\n}\n</style>\n\n| 1   | 2   | 3   |\n| --- | --- | --- |\n| a   | b   | c   |",
             "html": "<table style='border-collapse: collapse; border: 1px solid black'><thead style='border-bottom: 1px solid black'><tr><th style='padding-top: 0.25em; padding-bottom: 0.25em; padding-left: 0.25em; padding-right: 0.25em; border: 1px solid black; font-weight: bold'>1</th><th style='padding-top: 0.25em; padding-bottom: 0.25em; padding-left: 0.25em; padding-right: 0.25em; border: 1px solid black; font-weight: bold'>2</th><th style='padding-top: 0.25em; padding-bottom: 0.25em; padding-left: 0.25em; padding-right: 0.25em; border: 1px solid black; font-weight: bold'>3</th></tr></thead><tbody><tr><td style='padding-top: 0.25em; padding-bottom: 0.25em; padding-left: 0.25em; padding-right: 0.25em; border: 1px solid black'>a</td><td style='padding-top: 0.25em; padding-bottom: 0.25em; padding-left: 0.25em; padding-right: 0.25em; border: 1px solid black'>b</td><td style='padding-top: 0.25em; padding-bottom: 0.25em; padding-left: 0.25em; padding-right: 0.25em; border: 1px solid black'>c</td></tr></tbody></table>",
             "tex": "\\begingroup\n\\setlength{\\tabcolsep}{1.50em}\n\\begingroup\n\\renewcommand{\\arraystretch}{1.50}\n\\begin{tabular}{ |c|c|c| }\n\\hline\n\\textbf{1} & \\textbf{2} & \\textbf{3} \\\\\n\\hline\na & b & c \\\\\n\\hline\n\\end{tabular}\n\\endgroup\n\\endgroup",
             "text": "",
@@ -837,7 +837,7 @@
         "name": "Base Cell Height",
         "text": "<style>{\"table-cell-height\": 1.0}</style>\n| 1 | 2 | 3 |\n|---|---|---|\n| a | b | c |",
         "formats": {
-            "md": "| 1   | 2   | 3   |\n| --- | --- | --- |\n| a   | b   | c   |",
+            "md": "<style>\n{\n    \"table-cell-height\": 1.0\n}\n</style>\n\n| 1   | 2   | 3   |\n| --- | --- | --- |\n| a   | b   | c   |",
             "html": "<table style='border-collapse: collapse; border-style: hidden'><thead style='border-bottom: 1px solid black'><tr><th style='padding-top: 0.00em; padding-bottom: 0.00em; padding-left: 0.25em; padding-right: 0.25em; font-weight: bold'>1</th><th style='padding-top: 0.00em; padding-bottom: 0.00em; padding-left: 0.25em; padding-right: 0.25em; font-weight: bold'>2</th><th style='padding-top: 0.00em; padding-bottom: 0.00em; padding-left: 0.25em; padding-right: 0.25em; font-weight: bold'>3</th></tr></thead><tbody><tr><td style='padding-top: 0.00em; padding-bottom: 0.00em; padding-left: 0.25em; padding-right: 0.25em'>a</td><td style='padding-top: 0.00em; padding-bottom: 0.00em; padding-left: 0.25em; padding-right: 0.25em'>b</td><td style='padding-top: 0.00em; padding-bottom: 0.00em; padding-left: 0.25em; padding-right: 0.25em'>c</td></tr></tbody></table>",
             "tex": "\\begingroup\n\\setlength{\\tabcolsep}{1.50em}\n\\begingroup\n\\renewcommand{\\arraystretch}{1.00}\n\\begin{tabular}{ ccc }\n\\textbf{1} & \\textbf{2} & \\textbf{3} \\\\\n\\hline\na & b & c \\\\\n\\end{tabular}\n\\endgroup\n\\endgroup",
             "text": "",
@@ -968,7 +968,7 @@
         "name": "Base Cell Width",
         "text": "<style>{\"table-cell-width\": 1.0}</style>\n| 1 | 2 | 3 |\n|---|---|---|\n| a | b | c |",
         "formats": {
-            "md": "| 1   | 2   | 3   |\n| --- | --- | --- |\n| a   | b   | c   |",
+            "md": "<style>\n{\n    \"table-cell-width\": 1.0\n}\n</style>\n\n| 1   | 2   | 3   |\n| --- | --- | --- |\n| a   | b   | c   |",
             "html": "<table style='border-collapse: collapse; border-style: hidden'><thead style='border-bottom: 1px solid black'><tr><th style='padding-top: 0.25em; padding-bottom: 0.25em; padding-left: 0.00em; padding-right: 0.00em; font-weight: bold'>1</th><th style='padding-top: 0.25em; padding-bottom: 0.25em; padding-left: 0.00em; padding-right: 0.00em; font-weight: bold'>2</th><th style='padding-top: 0.25em; padding-bottom: 0.25em; padding-left: 0.00em; padding-right: 0.00em; font-weight: bold'>3</th></tr></thead><tbody><tr><td style='padding-top: 0.25em; padding-bottom: 0.25em; padding-left: 0.00em; padding-right: 0.00em'>a</td><td style='padding-top: 0.25em; padding-bottom: 0.25em; padding-left: 0.00em; padding-right: 0.00em'>b</td><td style='padding-top: 0.25em; padding-bottom: 0.25em; padding-left: 0.00em; padding-right: 0.00em'>c</td></tr></tbody></table>",
             "tex": "\\begingroup\n\\setlength{\\tabcolsep}{1.00em}\n\\begingroup\n\\renewcommand{\\arraystretch}{1.50}\n\\begin{tabular}{ ccc }\n\\textbf{1} & \\textbf{2} & \\textbf{3} \\\\\n\\hline\na & b & c \\\\\n\\end{tabular}\n\\endgroup\n\\endgroup",
             "text": "",
@@ -1099,7 +1099,7 @@
         "name": "Table With Content and Text Alignment",
         "text": "<style>{\"content-align\": \"center\", \"text-align\": \"right\"}</style>\n| 1 | 2 | 3 |\n|---|---|---|\n| a | b | c |",
         "formats": {
-            "md": "| 1   | 2   | 3   |\n| --- | --- | --- |\n| a   | b   | c   |",
+            "md": "<style>\n{\n    \"content-align\": \"center\",\n    \"text-align\": \"right\"\n}\n</style>\n\n| 1   | 2   | 3   |\n| --- | --- | --- |\n| a   | b   | c   |",
             "html": "<div class='qg-root-block qg-block' style='display: flex; flex-direction: column; justify-content: flex-start; align-items: center; text-align: right'><table style='border-collapse: collapse; border-style: hidden; text-align: right'><thead style='border-bottom: 1px solid black'><tr><th style='padding-top: 0.25em; padding-bottom: 0.25em; padding-left: 0.25em; padding-right: 0.25em; font-weight: bold'>1</th><th style='padding-top: 0.25em; padding-bottom: 0.25em; padding-left: 0.25em; padding-right: 0.25em; font-weight: bold'>2</th><th style='padding-top: 0.25em; padding-bottom: 0.25em; padding-left: 0.25em; padding-right: 0.25em; font-weight: bold'>3</th></tr></thead><tbody><tr><td style='padding-top: 0.25em; padding-bottom: 0.25em; padding-left: 0.25em; padding-right: 0.25em'>a</td><td style='padding-top: 0.25em; padding-bottom: 0.25em; padding-left: 0.25em; padding-right: 0.25em'>b</td><td style='padding-top: 0.25em; padding-bottom: 0.25em; padding-left: 0.25em; padding-right: 0.25em'>c</td></tr></tbody></table></div>",
             "tex": "\\begin{center}\n\n\\begingroup\n\\setlength{\\tabcolsep}{1.50em}\n\\begingroup\n\\renewcommand{\\arraystretch}{1.50}\n\\begin{tabular}{ rrr }\n\\textbf{1} & \\textbf{2} & \\textbf{3} \\\\\n\\hline\na & b & c \\\\\n\\end{tabular}\n\\endgroup\n\\endgroup\n\n\\end{center}",
             "text": "",
